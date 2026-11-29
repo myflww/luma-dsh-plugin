@@ -754,8 +754,6 @@
     },
     "longmama-base": {
       "side": {
-        "src": "/luma-office/luma-plugin-art/bedroom-seated/longmama-base-side.25789aea121d.webp",
-        "sha256": "25789aea121dedf64099c34b27ef251219e1ef7fd4651311ad298f4353d09fae",
         "look": "longmama-base",
         "cell": [
           512,
@@ -763,8 +761,8 @@
         ],
         "count": 4,
         "hip": [
-          218,
-          353
+          218.0,
+          353.0
         ],
         "head": [
           220.21,
@@ -783,25 +781,25 @@
           ]
         ],
         "knee": [
-          304.07,
-          322.26
+          309.07,
+          320.76
         ],
         "sole": [
           323.93,
-          394.92
+          390.61
         ],
-        "soleY": 394.92,
+        "soleY": 390.61,
         "ankleLine": 358.59,
         "nearElbow": [
           264.34,
           291.52
         ],
         "cuffRadius": 12,
-        "forearm": "M261.99 303.95 L326.95 289.08 L332.09 282.32 L325.33 277.18 L258.76 280.17Z"
+        "forearm": "M265.95 303.41 L327.35 292.05 L324.93 274.21 L262.73 279.63Z",
+        "src": "/luma-office/luma-plugin-art/bedroom-seated/longmama-base-side.d60573bc48d8.webp",
+        "sha256": "d60573bc48d8c5f876aea65fa66425c274ff1251ecd3d14b75b20e0e61ed23b2"
       },
       "quarter": {
-        "src": "/luma-office/luma-plugin-art/bedroom-seated/longmama-base-quarter.4a01fd944dc7.webp",
-        "sha256": "4a01fd944dc78fd79a50a4e849e1696e55ac650ab27b2c1e219070f58040239a",
         "look": "longmama-base",
         "cell": [
           512,
@@ -809,8 +807,8 @@
         ],
         "count": 4,
         "hip": [
-          218,
-          353
+          218.0,
+          353.0
         ],
         "head": [
           230.8,
@@ -829,21 +827,23 @@
           ]
         ],
         "knee": [
-          292.67,
-          315.66
+          299.4,
+          311.08
         ],
         "sole": [
-          309.73,
-          375.98
+          329.0,
+          373.63
         ],
-        "soleY": 375.98,
+        "soleY": 373.63,
         "ankleLine": 345.82,
         "nearElbow": [
           264.93,
           281.19
         ],
         "cuffRadius": 12,
-        "forearm": "M266.71 293.71 L325.21 257.83 L327.90 249.78 L319.85 247.09 L255.99 272.24Z"
+        "forearm": "M266.71 293.71 L325.21 257.83 L327.90 249.78 L319.85 247.09 L255.99 272.24Z",
+        "src": "/luma-office/luma-plugin-art/bedroom-seated/longmama-base-quarter.9f63f8d2f6de.webp",
+        "sha256": "9f63f8d2f6dedfe875b20192f748300f95035812546dd13bb279def3ca46d1da"
       }
     },
     "longmama-v1": {

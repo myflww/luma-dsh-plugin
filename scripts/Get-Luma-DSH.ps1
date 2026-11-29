@@ -1,26 +1,25 @@
 ﻿[CmdletBinding()]
 param(
     [string]$Directory = (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Luma-DSH'),
-    [string]$Base,
-    [string]$Patch,
+    [string]$SourceDirectory,
     [switch]$PrepareOnly,
     [switch]$Rollback,
+    [string]$Base,
     [string]$DshCli
 )
 $ErrorActionPreference = 'Stop'
+if (![string]::IsNullOrEmpty($SourceDirectory)) { $SourceDirectory = [IO.Path]::GetFullPath($SourceDirectory) } else { $SourceDirectory = $PSScriptRoot }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $repo = 'myflww/luma-dsh-plugin'
-$patchName = 'Luma-DSH-0.6.8-Update.zip'
-$patchDigest = '5f1ec85e54c1435e560b4c0c5532104c69fb030b3b8e00c7d86adabc9687e3ac'
-$compatibleBaseVersions = @('0.6.7', '0.6.6', '0.6.5', '0.6.4', '0.6.3', '0.6.2','0.6.1','0.6.0','0.5.4','0.5.3','0.5.2','0.5.1','0.5.0','0.4.3')
-$oldZip = 'Luma-DSH-0.4.3-Windows.zip'
-$oldDigest = 'e949d369a89da2bf6ce01c2eabef4b8a3a95ced38db5ab625ea90c2bb0549c81'
+$version = '0.6.9'
+$catalogName = "Luma-DSH-$version-Files.json"
+$catalogDigest = '2563d43718fca820d146a48a4b29949018cfdc97eec8da7b461d99af6820f457'
 $root = [IO.Directory]::CreateDirectory([IO.Path]::GetFullPath($Directory)).FullName
-$final = Join-Path $root 'DesktopPlugin-0.6.8'
+$final = Join-Path $root "DesktopPlugin-$version"
 $cache = Join-Path $root 'Downloads'
 $profileHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path ([Environment]::GetFolderPath('UserProfile')) '.dsh' }
 $profileDir = Join-Path $profileHome 'profiles\desktop'
-$rollbackPath = Join-Path $root 'previous-0.6.8.json'
+$rollbackPath = Join-Path $root "previous-$version.json"
 function Extended([string]$absolute) {
     if ($absolute.StartsWith('\\')) { return '\\?\UNC\' + $absolute.Substring(2) }
     return '\\?\' + $absolute
@@ -80,79 +79,6 @@ function Registered-Directory {
     if (![IO.Path]::IsPathRooted($path)) { $path = Join-Path $profileDir $path }
     return [IO.Path]::GetFullPath($path)
 }
-function Prior-Directories {
-    foreach ($version in $compatibleBaseVersions) {
-        foreach ($parent in @($root, (Join-Path $root '工作室版'), $PSScriptRoot, $cache)) {
-            $path = Join-Path $parent "DesktopPlugin-$version"
-            if ([IO.Directory]::Exists($path)) { $path }
-        }
-    }
-}
-function Test-BaseFolder([string]$path, $files) {
-    $descriptor = Join-Path $path 'package.json'
-    if (![IO.File]::Exists($descriptor)) { return $false }
-    try { $package = Get-Content -LiteralPath $descriptor -Raw -Encoding UTF8 | ConvertFrom-Json } catch { return $false }
-    if ($package.name -cne '@luma/dsh-plugin' -or $package.version -cnotin $compatibleBaseVersions) { return $false }
-    foreach ($row in $files) {
-        if ($row.source -ne 'base') { continue }
-        $sourcePath = [IO.Path]::Combine($path, $row.path.Replace('/','\'))
-        $item = [IO.FileInfo]::new((Extended $sourcePath))
-        if (!$item.Exists -or $item.Length -ne $row.bytes -or (Hash-File $sourcePath) -cne $row.sha256) { return $false }
-    }
-    return $true
-}
-function Get-BasePackage($files) {
-    if ($Base) { return (Get-Item -LiteralPath $Base).FullName }
-    foreach ($candidate in @((Registered-Directory)) + @(Prior-Directories)) {
-        if ($candidate -and (Test-BaseFolder $candidate $files)) { return $candidate }
-    }
-    foreach ($directory in @($root, $PSScriptRoot, $cache)) {
-        $candidate = Join-Path $directory $oldZip
-        if ([IO.File]::Exists($candidate) -and (Hash-File $candidate) -ceq $oldDigest) { return $candidate }
-    }
-    $oldCache = Join-Path $cache 'v0.4.3'
-    [IO.Directory]::CreateDirectory($oldCache) | Out-Null
-    $joined = Join-Path $oldCache $oldZip
-    $lock = [IO.File]::Open((Join-Path $oldCache 'download.lock'), 'OpenOrCreate', 'Write', 'None')
-    $partial = $null
-    try {
-        if ([IO.File]::Exists($joined) -and (Hash-File $joined) -ceq $oldDigest) { return $joined }
-        $index = Join-Path $oldCache 'parts.json'
-        if (!(Test-Path -LiteralPath $index) -or (Hash-File $index) -cne '14ceb1d555eb59546105f3b34601743f080ff1822a8cb11d53ba71c7d1e0cc35') { Get-ReleaseAsset 'v0.4.3' 'parts.json' $oldCache '14ceb1d555eb59546105f3b34601743f080ff1822a8cb11d53ba71c7d1e0cc35' }
-        if ((Hash-File $index) -cne '14ceb1d555eb59546105f3b34601743f080ff1822a8cb11d53ba71c7d1e0cc35') { throw "基础包分卷清单校验失败：$index" }
-        $parts = (Get-Content -LiteralPath $index -Raw -Encoding UTF8 | ConvertFrom-Json).parts
-        $partial = Join-Path $oldCache ('.joining-' + [guid]::NewGuid().ToString('N'))
-        $output = [IO.File]::Open($partial,'CreateNew','Write','None')
-        try {
-            foreach ($part in $parts) {
-                $path = Join-Path $oldCache $part.name
-                $partInfo = [IO.FileInfo]::new($path)
-                if (!$partInfo.Exists -or $partInfo.Length -ne $part.size -or (Hash-File $path) -cne $part.sha256) {
-                    Write-Host "正在补齐分卷 $($part.name)"
-                    Get-ReleaseAsset 'v0.4.3' $part.name $oldCache $part.sha256
-                    if ((Hash-File $path) -cne $part.sha256) { throw "分卷校验失败，请重试：$($part.name)" }
-                }
-                $stream = [IO.File]::OpenRead($path)
-                try { $stream.CopyTo($output) } finally { $stream.Dispose() }
-            }
-        } finally { $output.Dispose() }
-        if ((Hash-File $partial) -cne $oldDigest) { throw '合并后的 0.4.3 ZIP 校验失败。' }
-        if ([IO.File]::Exists($joined)) {
-            $stale = $partial + '.old'
-            [IO.File]::Replace($partial,$joined,$stale)
-            [IO.File]::Delete($stale)
-        }
-        else { [IO.File]::Move($partial,$joined) }
-        return $joined
-    } finally {
-        $lock.Dispose()
-        if ($partial -and [IO.File]::Exists($partial)) { [IO.File]::Delete($partial) }
-    }
-}
-function Check-File([string]$path, $row) {
-    $item = [IO.FileInfo]::new((Extended $path))
-    if (!$item.Exists -or $item.Length -ne $row.bytes -or (Hash-File $path) -cne $row.sha256) { throw "文件大小或 SHA-256 校验失败：$($row.path)。可通过 -Base 指定原版 ZIP 后重试。" }
-}
 function Register-Plugin([string]$packagePath) {
     if ($PrepareOnly) { return }
     $cli = $DshCli
@@ -200,107 +126,81 @@ function Register-Plugin([string]$packagePath) {
     Write-Host '已添加到桌面 DSH。重新打开 DSH 后，从侧栏进入 Luma 办公室。'
 }
 function Can-Rollback([string]$path) {
-    if (!$path -or !(Test-BaseFolder $path @())) { return $false }
+    if (!$path -or ![IO.Directory]::Exists($path) -or [IO.Path]::GetFullPath($path) -ieq $final) { return $false }
+    $descriptor = Join-Path $path 'package.json'
+    if (!(Test-Path -LiteralPath $descriptor -PathType Leaf)) { return $false }
+    $package = Get-Content -LiteralPath $descriptor -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($package.name -cne '@luma/dsh-plugin') { return $false }
     foreach ($file in 'cordis.patch.yml','native-desktop\server.mjs','native-desktop\client.mjs') {
         if (!(Test-Path -LiteralPath (Join-Path $path $file) -PathType Leaf)) { return $false }
     }
     return (Test-Path -LiteralPath (Join-Path $path 'public') -PathType Container)
 }
+function Resolve-Asset([string]$name,[string]$digest) {
+    $path = Join-Path $SourceDirectory $name
+    if (Test-Path -LiteralPath $path -PathType Leaf) {
+        if ((Hash-File $path) -cne $digest) { throw "离线文件校验失败 $name" }
+        return $path
+    }
+    Get-ReleaseAsset "v$version" $name $cache $digest
+    return (Join-Path $cache $name)
+}
 if ($Rollback) {
-    if ($PrepareOnly -or $Patch) { throw '回退模式只重新注册指定的旧版本目录。请移除 -PrepareOnly 和 -Patch。' }
-    $previous = if ($Base) { (Get-Item -LiteralPath $Base).FullName } else {
-        $saved = if (Test-Path -LiteralPath $rollbackPath -PathType Leaf) { (Get-Content $rollbackPath -Raw -Encoding utf8 | ConvertFrom-Json).path }
-        @($saved) + @(Prior-Directories) | Where-Object { Can-Rollback $_ } | Select-Object -First 1
-    }
-    if (!(Can-Rollback $previous)) {
-        throw '没有找到完整的旧版 Luma 插件。请使用 -Base 指定保留的旧版插件目录。'
-    }
-    Write-Host "正在恢复旧版插件目录：$previous"
+    if ($PrepareOnly) { throw '回退需要注册已经保留的插件目录。' }
+    $previous = if ($Base) { (Get-Item -LiteralPath $Base).FullName } elseif (Test-Path -LiteralPath $rollbackPath) { (Get-Content -LiteralPath $rollbackPath -Raw -Encoding UTF8 | ConvertFrom-Json).path }
+    if (!(Can-Rollback $previous)) { throw '请使用 -Base 指定可用的旧插件目录。' }
     Register-Plugin $previous
     return
 }
-if (!$Patch) {
-    $Patch = Join-Path $PSScriptRoot $patchName
-    if (!(Test-Path -LiteralPath $Patch -PathType Leaf)) {
-        $Patch = Join-Path $cache $patchName
-        if (!(Test-Path -LiteralPath $Patch -PathType Leaf) -or (Hash-File $Patch) -cne $patchDigest) { Get-ReleaseAsset 'v0.6.8' $patchName $cache $patchDigest }
+$catalogPath = Resolve-Asset $catalogName $catalogDigest
+$catalog = Get-Content -LiteralPath $catalogPath -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($catalog.version -cne $version -or $catalog.package -cne '@luma/dsh-plugin') { throw '版本清单不匹配。' }
+$records = @{}
+foreach ($row in $catalog.files) {
+    $key = [string]$row.path
+    if ($key -match '(^/|[:\\]|(^|/)\.\.?(/|$)|//)' -or $records.ContainsKey($key)) { throw "无效资源路径 $key" }
+    $records[$key] = $row
+}
+function Verify-Directory([string]$folder) {
+    foreach ($key in $records.Keys) {
+        $item = Join-Path $folder $key
+        if (![IO.File]::Exists((Extended $item)) -or (Hash-File $item) -cne $records[$key].sha256) { throw "安装文件校验失败 $key" }
     }
 }
-$Patch = (Get-Item -LiteralPath $Patch).FullName
-if ((Hash-File $Patch) -cne $patchDigest) { throw "0.6.8 更新包 SHA-256 校验失败：$Patch" }
-$delta = [IO.Compression.ZipFile]::OpenRead($Patch)
-$archive = $null
-$stage = $null
-try {
-    $reader = [IO.StreamReader]::new($delta.GetEntry('update.json').Open(), [Text.Encoding]::UTF8)
-    try { $manifest = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
-    if ($manifest.schema -ne 1 -or $manifest.version -cne '0.6.8' -or $manifest.baseVersion -cne '0.4.3' -or !$manifest.files.Count) { throw '更新清单版本不匹配。' }
-    $existing = [IO.Directory]::Exists($final)
-    if (!$existing) {
-        $source = Get-BasePackage $manifest.files
-        $isFolder = [IO.Directory]::Exists($source)
-        if ($isFolder) {
-            $package = Get-Content -LiteralPath (Join-Path $source 'package.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-            if ($package.name -cne '@luma/dsh-plugin' -or $package.version -cnotin $compatibleBaseVersions) { throw "请选择含 package.json 的完整 Luma 插件目录，支持版本 $($compatibleBaseVersions -join '、')。" }
-        } else {
-            if ((Hash-File $source) -cne $oldDigest) { throw "0.4.3 基础 ZIP 校验失败：$source" }
-            $archive = [IO.Compression.ZipFile]::OpenRead($source)
-        }
-        $stage = Join-Path $root ('.luma-stage-' + [guid]::NewGuid().ToString('N'))
-        [IO.Directory]::CreateDirectory($stage) | Out-Null
-    } elseif (([IO.DirectoryInfo]::new($final).Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
-        throw "目标不能是链接目录：$final"
-    }
-    $paths = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    foreach ($row in $manifest.files) {
-        if (($paths.Count % 100) -eq 0) {
-            Write-Progress -Activity '正在校验 Luma 插件' -Status "$($paths.Count) / $($manifest.files.Count)" -PercentComplete ([int](100*$paths.Count/$manifest.files.Count))
-        }
-        $key = [string]$row.path
-        if (!$key -or $key -match '(^|/)\.{1,2}(/|$)|^/|//|[:\\]|/$' -or !$paths.Add($key) -or $row.sha256 -cnotmatch '^[0-9a-f]{64}$' -or $row.source -notin @('base','patch')) { throw "无效的更新清单路径：$key" }
-        $relative = $key.Replace('/','\')
-        if ($existing) { Check-File ([IO.Path]::Combine($final,$relative)) $row; continue }
-        $target = [IO.Path]::Combine($stage,$relative)
-        [IO.Directory]::CreateDirectory((Extended ([IO.Path]::GetDirectoryName($target)))) | Out-Null
-        if ($row.source -eq 'base' -and $isFolder) {
-            [IO.File]::Copy((Extended ([IO.Path]::Combine($source,$relative))), (Extended $target))
-        } else {
-            if ($row.source -eq 'patch') { $entry = $delta.GetEntry('payload/' + $key) } else { $entry = $archive.GetEntry('DesktopPlugin-0.4.3/' + $key) }
-            if (!$entry -or $entry.Length -ne $row.bytes) { throw "资源缺少或长度不符：$key" }
-            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Extended $target), $false)
-        }
-        Check-File $target $row
-    }
-    Write-Progress -Activity '正在校验 Luma 插件' -Completed
-    if ($existing) {
-        $count = ([IO.Directory]::GetFiles((Extended $final),'*',[IO.SearchOption]::AllDirectories)).Length
-        if ($count -ne $paths.Count) { throw "现有 $final 含清单外的文件。可通过 -Directory 选择新目录。" }
-    } else {
-        [IO.Directory]::Move($stage,$final)
-        $stage = $null
-    }
-} finally {
-    if ($archive) { $archive.Dispose() }
-    $delta.Dispose()
-    if ($stage) {
-        $stage = [IO.Path]::GetFullPath($stage)
-        if ([IO.Path]::GetDirectoryName($stage) -ieq $root -and [IO.Path]::GetFileName($stage) -match '^\.luma-stage-[0-9a-f]{32}$' -and [IO.Directory]::Exists($stage)) {
-            [IO.Directory]::Delete((Extended $stage),$true)
-        }
-    }
-}
-Write-Host "已校验全部 $($paths.Count) 个文件：$final"
-$previous = if (!$PrepareOnly) { Registered-Directory }
-if (Can-Rollback $previous) {
-    $receipt = $rollbackPath + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
+if ([IO.Directory]::Exists($final)) { Verify-Directory $final }
+else {
+    $stage = [IO.Directory]::CreateDirectory((Join-Path $root ('.luma-stage-'+[guid]::NewGuid().ToString('N')))).FullName
+    $seen = @{}
     try {
-        [IO.File]::WriteAllText($receipt,(@{path=$previous} | ConvertTo-Json))
-        if ([IO.File]::Exists($rollbackPath)) {
-            $backup = $receipt + '.previous'
-            [IO.File]::Replace($receipt,$rollbackPath,$backup)
-            [IO.File]::Delete($backup)
+        foreach ($part in $catalog.parts) {
+            $file = Resolve-Asset $part.name $part.sha256
+            $zip = [IO.Compression.ZipFile]::OpenRead((Extended $file))
+            try {
+                foreach ($entry in $zip.Entries) {
+                    $key = $entry.FullName
+                    $row = $records[$key]
+                    if (!$row -or $seen.ContainsKey($key) -or $entry.Length -ne $row.bytes) { throw "归档内容不匹配 $key" }
+                    $seen[$key] = $true
+                    $path = Join-Path $stage $key
+                    [IO.Directory]::CreateDirectory((Extended ([IO.Path]::GetDirectoryName($path)))) | Out-Null
+                    [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,(Extended $path),$false)
+                }
+            } finally { $zip.Dispose() }
         }
-        else { [IO.File]::Move($receipt,$rollbackPath) }
-    } finally { if ([IO.File]::Exists($receipt)) { [IO.File]::Delete($receipt) } }
+        if ($seen.Count -ne $records.Count) { throw '下载的文件不完整。' }
+        Verify-Directory $stage
+        [IO.Directory]::Move($stage,$final)
+    } finally {
+        if ([IO.Directory]::Exists($stage) -and [IO.Path]::GetDirectoryName($stage) -eq $root -and [IO.Path]::GetFileName($stage) -match '^\.luma-stage-[0-9a-f]{32}$') { [IO.Directory]::Delete((Extended $stage),$true) }
+    }
 }
-Register-Plugin $final
+Write-Host "已校验 $($records.Count) 个文件：$final"
+if (!$PrepareOnly) {
+    $previous = Registered-Directory
+    if (Can-Rollback $previous) {
+        $receipt = $rollbackPath + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
+        [IO.File]::WriteAllText($receipt,(@{path=$previous} | ConvertTo-Json))
+        if ([IO.File]::Exists($rollbackPath)) { [IO.File]::Replace($receipt,$rollbackPath,$null) } else { [IO.File]::Move($receipt,$rollbackPath) }
+    }
+    Register-Plugin $final
+}

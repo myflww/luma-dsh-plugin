@@ -179,26 +179,51 @@ def ease_towards(source, next_key, fraction, foot):
 
 
 def original_gestures(key, neutral):
-    marks_path=SOURCE.parent/'standing/landmarks.json'
-    marks=json.loads(marks_path.read_text(encoding='utf8'))[key]
-    motion=CostumeMotion(key,premultiply(neutral),marks)
+    from original_lumi_performances import painted_gestures
+    peaks=painted_gestures(key)[6:]
+    ready=premultiply(neutral)
     w,h=neutral.size
     sheet=Image.new('RGBA',(w*8,h*2))
     actions=[]
     for row,(name,label) in enumerate(ACTIONS[key]):
-        sources=[motion.gesture(row,t) for t in (.26,.64,1.,.84,.48,.20)]
-        pictures=[straight(frame) for frame in sources]
-        if key=='lu-mi-base':
-            with Image.open(SOURCE.parent/'original-gesture-overrides'/(key+'-'+str(row)+'.png')) as art:
-                peak=art.convert('RGBA')
-            if peak.size!=neutral.size:
-                raise ValueError(f'{key}: gesture {name} must match neutral registration')
-            # Preserve individually painted fingers and the original facial
-            # lines. Ease each adjacent drawing towards its own nearest key.
-            end=premultiply(peak)
-            pictures[1]=straight(ease_towards(sources[1],end,.69,marks['foot']))
-            pictures[2]=peak
-            pictures[3]=straight(ease_towards(end,sources[4],.55,marks['foot']))
+        peak=peaks[row]
+        end=premultiply(peak)
+        contact=[192,300]
+        pictures=[straight(ease_towards(ready,end,.30,contact)),
+                  straight(ease_towards(ready,end,.68,contact)),peak,
+                  straight(ease_towards(end,ready,.24,contact)),
+                  straight(ease_towards(end,ready,.56,contact)),
+                  straight(ease_towards(ready,end,.17,contact))]
+        for col,frame in enumerate([neutral,*pictures,neutral]):
+            box=frame.getchannel('A').getbbox()
+            if not box or min(box[0],box[1],w-box[2],h-box[3])<1:
+                raise ValueError(f'{key} {name} exposure {col} is clipped')
+            sheet.paste(frame,(col*w,row*h))
+        lead,accent,settle=HOLDS[name]
+        actions.append(dict(id=name,label=label,frames=list(range(row*8,row*8+8)),
+                            durationsMs=[85,lead,95,accent,110,settle,100,90]))
+    buffer=BytesIO()
+    sheet.save(buffer,format='PNG',compress_level=6)
+    return buffer.getvalue(),actions
+
+
+def historical_dragon_gestures(neutral):
+    key = 'longmama-base'
+    w,h = neutral.size
+    with Image.open(SOURCE/(key+'.png')) as source:
+        peaks=[source.crop((i*w,0,(i+1)*w,h)).convert('RGBA') for i in range(2)]
+    ready=premultiply(neutral)
+    sheet=Image.new('RGBA',(w*8,h*2))
+    actions=[]
+    for row,(name,label) in enumerate(ACTIONS[key]):
+        peak=peaks[row]
+        end=premultiply(peak)
+        contact=[192,300]
+        pictures=[straight(ease_towards(ready,end,.30,contact)),
+                  straight(ease_towards(ready,end,.68,contact)),peak,
+                  straight(ease_towards(end,ready,.24,contact)),
+                  straight(ease_towards(end,ready,.56,contact)),
+                  straight(ease_towards(ready,end,.17,contact))]
         for col,frame in enumerate([neutral,*pictures,neutral]):
             box=frame.getchannel('A').getbbox()
             if not box or min(box[0],box[1],w-box[2],h-box[3])<1:
@@ -217,6 +242,8 @@ def build(key, meta, registration):
     w,h=meta['cell']
     with Image.open(ROOT/'art/release-assets'/path) as sheet:
         neutral=sheet.crop((0,0,w,h)).convert('RGBA')
+    if key=='longmama-base':
+        return historical_dragon_gestures(neutral)
     if key in ORIGINAL_COSTUMES:
         return original_gestures(key,neutral)
     ready=premultiply(neutral)

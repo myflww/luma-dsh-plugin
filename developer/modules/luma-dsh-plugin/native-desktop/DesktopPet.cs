@@ -216,6 +216,9 @@ internal partial class PetWindow : Form {
     int firstGesture;
     long idleOrigin,liftStart,landedAt=-1000;
     readonly PetSuspension suspension=new PetSuspension();
+    readonly PetPickupBag pickupBag=new PetPickupBag();
+    readonly double[] pickupAngles=new double[6], releasedAngles=new double[6];
+    int pickupVariant;
     readonly PetDropAttention releaseLook=new PetDropAttention();
     int lastHeldPose=16;
     double gazeX,gazeY;
@@ -708,9 +711,17 @@ internal partial class PetWindow : Form {
         if(performed!=null){looking=false;pose=-1;}
         var restArt=onLedge?costume.Sleep:asleep?costume.Sleepy:greeting?costume.Greeting:seated?costume.Lunch:null;
         if(performed==null&&pose<0&&!moving&&side==0&&restArt==null)pose=0;
-        var face=pose>=0&&!looking?poses.Face(pose):null;
+        bool pickup=((fileRole=="longmama" && String.IsNullOrEmpty(activeSkin)) || (fileRole=="lu-mi" && (String.IsNullOrEmpty(activeSkin) || activeSkin=="skin.lu-mi.v1"))) && poses.HasPickupVariants && (dragging||landing) && pose>=8 && pose<48;
+        bool layered=pickup&&poses.HasPickupLayers&&pose>=16&&pose<40&&
+            (dragging&&(quiet||now-liftStart>=PetPoseAtlas.LiftMs)||landing&&sinceDrop<50);
+        if(layered){
+            if(quiet)Array.Clear(pickupAngles,0,pickupAngles.Length);
+            else if(dragging)suspension.PickupAngles(now-liftStart,pickupAngles);
+            else for(int i=0;i<pickupAngles.Length;i++)pickupAngles[i]=releasedAngles[i]*(1-sinceDrop/50d);
+        }
+        var face=pose>=0&&!looking&&!(pickup&&(layered||pickupVariant!=0))?poses.Face(pose):null;
         var bitmap=performed!=null?performed.Image:looking?poses.LookFrame(releaseLook.Head,releaseLook.Eyes):
-            pose>=0?poses.Frame(pose):bottomPortrait?bottomArt:
+            pickup?poses.PickupFrame(pose,pickupVariant):pose>=0?poses.Frame(pose):bottomPortrait?bottomArt:
             side!=0?costume.Peek:moving?costume.Frames[direction][frame]:restArt;
         Rectangle cell=new Rectangle(Point.Empty,bitmap.Size);
         double scale=spriteSide*(side!=0?.80:onLedge?.76:asleep||greeting?.79:seated?.73:.91)/Math.Max(cell.Width,cell.Height);
@@ -754,6 +765,11 @@ internal partial class PetWindow : Form {
         }
         int stamp=unchecked((((direction.GetHashCode()*31+frame)*31+left)*31+top)*3+side);
         stamp=unchecked(((stamp*31+h)*31+pose)*31+(face==null?-1:face.Expression));
+        if(pickup)stamp=unchecked(stamp*31+pickupVariant);
+        if(layered){
+            stamp=unchecked(stamp*31+1);
+            foreach(double angle in pickupAngles)stamp=unchecked(stamp*31+(int)Math.Round(angle*20));
+        }
         if(performed!=null)stamp=unchecked(stamp*491+performed.Key);
         if(looking)stamp=unchecked(stamp*631+1+releaseLook.Head*25+releaseLook.Eyes);
         stamp=unchecked(stamp*31+nightActivity.GetHashCode()+(speaking?remark.GetHashCode():0));
@@ -761,6 +777,7 @@ internal partial class PetWindow : Form {
         var pos=new Point((int)Math.Round(x),(int)Math.Round(y));
         if(!force&&stamp==renderStamp&&pos==lastPosition)return;
         if(!force&&stamp==renderStamp) {Native.Move(Handle,pos);lastPosition=pos;return;}
+        if(layered)bitmap=poses.LayeredPickupFrame(pickupVariant,pickupAngles);
         using(var g=Graphics.FromImage(surface)) {
             g.Clear(Color.Transparent);
             g.InterpolationMode=InterpolationMode.HighQualityBicubic;g.PixelOffsetMode=PixelOffsetMode.HighQuality;
@@ -833,7 +850,10 @@ internal partial class PetWindow : Form {
     internal void MoveGrab(Point p) {
         int dx=p.X-pressedAt.X,dy=p.Y-pressedAt.Y;
         if(!dragging && Math.Abs(dx)+Math.Abs(dy)<5)return;
-        if(!dragging)liftStart=clock.ElapsedMilliseconds;
+        if(!dragging){
+            liftStart=clock.ElapsedMilliseconds;
+            pickupVariant=((fileRole=="longmama" && String.IsNullOrEmpty(activeSkin)) || (fileRole=="lu-mi" && (String.IsNullOrEmpty(activeSkin) || activeSkin=="skin.lu-mi.v1"))) && costume.Poses.HasPickupVariants ? pickupBag.Next(rng) : 0;
+        }
         suspension.Sample(p,clock.ElapsedMilliseconds,spriteSide*.89);
         dragging=true;side=0;pinnedPeek=false;phase="field";moving=false;
         remarkEnd=0;if(asleep)nightActivity="sleepy";else dayActivity="awake";
@@ -850,6 +870,8 @@ internal partial class PetWindow : Form {
     }
     void BeginLanding(){
         long now=clock.ElapsedMilliseconds;
+        suspension.Advance(now);
+        suspension.PickupAngles(now-liftStart,releasedAngles);
         landedAt=now-PetPoseAtlas.LandingOffset(now-liftStart);
     }
     internal void ReleaseGrab(Point pointer) {

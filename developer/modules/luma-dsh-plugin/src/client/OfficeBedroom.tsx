@@ -1,10 +1,12 @@
+import bedroomRestArt from './bedroomRestArt.generated.json'
 import lumiSleep from './bedroomSleep.generated.json'
 import { IdleGestureSequence } from '../../../../overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/idleGestures.ts'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ActorMotionLayer } from '../../../../overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/ActorMotionLayer.tsx'
 import { LANDING_MS, landingStartForRelease, type ActorMotion } from '../../../../overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/actorMotion.ts'
 import { usePostDropLook } from '../../../../overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/usePostDropLook.ts'
-import { getActorPoseAtlas } from '../../../../overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/actorPoseAtlas.ts'
+import { nextPickupVariant, type PickupVariant } from '../../../../overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/pickupVariants.ts'
+import { getActorPoseAtlas, preloadActorPoseArt } from '../../../../overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/actorPoseAtlas.ts'
 import { standingFigureHeight } from '../../../../overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/officeFigureScale.ts'
 import { PERSONAL_BEDROOMS } from './bedroom-personal-layouts.ts'
 import { createPortal } from 'react-dom'
@@ -41,6 +43,13 @@ const shapes: Record<ResidentId, readonly [Bounds, Bounds]> = {
 export function EmployeeFigure({ id, skinId }: { id: ResidentId; skinId?: string | undefined }) {
   const catalog = getEmployeeCatalogWithSkin(id, skinId)
   if (!catalog) return null
+  const standing = id === 'lu-mi' ? getActorPoseAtlas(id,skinId) : undefined
+  if (standing) {
+    const [w,h]=standing.cell
+    return <svg aria-hidden="true" viewBox="52 38 280 268" preserveAspectRatio="xMidYMax meet">
+      <image href={standing.src} width={w*standing.columns} height={h*Math.ceil(standing.count/standing.columns)}/>
+    </svg>
+  }
   const art = getOfficeAsset(catalog.walk.down)
   const cell=officeFrameRect(art.frameStrip!,0)
   const [left,top,right,bottom] = shapes[id][skinId ? 1 : 0]
@@ -57,15 +66,17 @@ function sleepingArt(id: ResidentId, selected?: string) {
     return {src:art.src,width:art.size[0]!,height:art.size[1]!,head:art.backOfHead as unknown as Pair,feet:art.feetCenter as unknown as Pair}
   }
   const pack = getEmployeeSkinPack(id, selected ?? getBrowserOfficeDefaultSkinId(id))
+  const restKey=id+'-'+(pack?'v1':'base')
+  const rest=Object.hasOwn(bedroomRestArt,restKey) ? bedroomRestArt[restKey as keyof typeof bedroomRestArt] : undefined
   if (pack) {
     const { dimensions } = getOfficeAsset(pack.assets.sleep)
     const { backOfHead, feetCenter } = pack.sleep.contactUVs
-    return {src:resolveOfficeAssetUrl(pack.assets.sleep), width:dimensions.width, height:dimensions.height,
+    return {src:rest?.src ?? resolveOfficeAssetUrl(pack.assets.sleep), width:dimensions.width, height:dimensions.height,
       head: [backOfHead.x, backOfHead.y] as Pair, feet: [feetCenter.x, feetCenter.y] as Pair}
   }
   if (id === 'gemini' || id === 'grok') return undefined
   const original = BEDROOM_SLEEP[id]
-  return {src:original.url, width:1254, height:1254, head:original.head, feet:original.feet}
+  return {src:rest?.src ?? original.url, width:rest?.width ?? 1254, height:rest?.height ?? 1254, head:original.head, feet:original.feet}
 }
 
 function sleepingPose(room: {head:Pair; feet:Pair}, id: ResidentId, animate: boolean, skinId?: string) {
@@ -96,9 +107,10 @@ function walkingArt(id: ResidentId, skinId?:string) {
   return {catalog,durations,speeds}
 }
 
-function BedroomWalker({id,skinId,sequence,look,walk,point,direction,moving,elapsed,scale,paused,motion,landingStartedAt}:{
+function BedroomWalker({id,skinId,sequence,look,walk,point,direction,moving,elapsed,scale,paused,motion,landingStartedAt,pickupVariant}:{
   id:ResidentId; skinId?:string | undefined; walk: ReturnType<typeof walkingArt>; point:Pair
   direction:OfficeWalkDirection; moving:boolean; elapsed:number; scale:number; paused:boolean; motion?:ActorMotion | undefined
+  pickupVariant?:PickupVariant | undefined
   landingStartedAt?:number | undefined
   sequence:IdleGestureSequence
   look:ReturnType<typeof usePostDropLook>
@@ -124,7 +136,7 @@ function BedroomWalker({id,skinId,sequence,look,walk,point,direction,moving,elap
       transform={`translate(${point[0]} ${point[1]})`}>
     <ellipse cx={0} cy={1} rx={width*(motion==='held'?.11:.14)} ry={width*.03} fill="#392f3b" opacity={motion==='held'?.1:.19}/>
     {pose && failedPose!==pose.src && motion ? <ActorMotionLayer atlas={pose} id={id} skinId={skinId} motion={motion} sequence={sequence} look={look}
-      footX={point[0]} footY={point[1]} bodyHeight={bodyHeight} paused={paused} landingStartedAt={landingStartedAt}
+      footX={point[0]} footY={point[1]} bodyHeight={bodyHeight} paused={paused} landingStartedAt={landingStartedAt} pickupVariant={pickupVariant}
       x={-pose.foot[0]*poseScale} y={-pose.foot[1]*poseScale}
       width={pose.cell[0]*poseScale} height={pose.cell[1]*poseScale}
       onError={()=>setFailedPose(pose.src)}/> : <svg x={-width*figure.anchor.x} y={-height*figure.anchor.y} width={width} height={height} viewBox={atlas?'0 0 '+strip.frameWidth+' '+strip.frameHeight:rect.join(' ')} overflow="hidden">
@@ -156,12 +168,8 @@ export function OfficeBedroom({id,name,skinId,themeOwner,roomLayout,phase,bedtim
   const walk=useMemo(()=>walkingArt(id,skinId),[id,skinId])
   const atHome=location==='bedroom' && !onDesktop
   useEffect(()=>{
-    const pose=getActorPoseAtlas(id,skinId)
-    if (!pose || !atHome || !active) return
-    const image=new Image()
-    image.src=pose.src
-    void image.decode?.().catch(()=>{})
-  },[id,skinId,active,atHome])
+    if (atHome && active) preloadActorPoseArt(id,skinId,!reduceMotion)
+  },[id,skinId,active,atHome,reduceMotion])
   // Decode the four compact walk directions while this resident is awake so a
   // doorway turn never blanks the previous frame waiting for a new image.
   useEffect(()=>{
@@ -184,8 +192,8 @@ export function OfficeBedroom({id,name,skinId,themeOwner,roomLayout,phase,bedtim
   const canInvite=atHome && active && taskIdle && !bedtime
   const visit=canInvite?invitation:null
   const [held,setHeld]=useState<Pair|null>(null)
-  const grab=useRef<{pointer:number; start:Pair; foot:Pair; facing:OfficeWalkDirection; liftedAt?:number}|null>(null)
-  const lastDrop=useRef<{facing:OfficeWalkDirection; landingStartedAt?:number}>({facing:'down'})
+  const grab=useRef<{pointer:number; start:Pair; foot:Pair; facing:OfficeWalkDirection; liftedAt?:number; variant?:PickupVariant | undefined}|null>(null)
+  const lastDrop=useRef<{facing:OfficeWalkDirection; landingStartedAt?:number; variant?:PickupVariant | undefined}>({facing:'down'})
   const layer=useRef<SVGSVGElement>(null)
   const cancelGrab=()=>{grab.current=null;setHeld(null)}
   useEffect(()=>{cancelGrab();setJourney(null);setInvitation(null)},[id,roomId])
@@ -297,13 +305,13 @@ export function OfficeBedroom({id,name,skinId,themeOwner,roomLayout,phase,bedtim
       })}
       {atHome && <svg ref={layer} className="lumaBedroomResidentLayer" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
         {asleep && !held ? sleepingPose(bed,id,animate,skinId) : <g data-bedroom-action={pose}>
-          {(!onBed && !atDesk || weight<1) && <g opacity={onBed || atDesk?1-weight:1}>
+          {!onBed && (!atDesk || weight<1) && <g opacity={atDesk?1-weight:1}>
             <BedroomWalker id={id} skinId={skinId} sequence={gestures} look={look} walk={walk} point={point}
               motion={held ? 'held' : detour && !detour.moving && returnTrip===journey ? 'landing' : pose==='idle' ? 'idle' : undefined}
-              landingStartedAt={lastDrop.current.landingStartedAt}
+              landingStartedAt={lastDrop.current.landingStartedAt} pickupVariant={held ? grab.current?.variant : lastDrop.current.variant}
               direction={facing} elapsed={gaitTime} moving={pose==='walk' && animate} paused={!animate} scale={1}/>
           </g>}
-          {(onBed || atDesk) && weight>0 && <g opacity={weight}>
+          {(onBed || atDesk && weight>0) && <g opacity={onBed?1:weight}>
             {onBed ? <BedroomPhonePose id={id} skinId={skinId} room={bed} approach={floor.bed} reclined={contact}
               elapsed={elapsed} animate={animate && pose==='phone'}/> : <BedroomDeskPose id={id} skinId={skinId} roomId={roomId}
               room={room} background={background} approach={floor.desk} seated={contact} elapsed={elapsed} waiting={!taskIdle} animate={animate && taskIdle && pose==='computer'}/>}
@@ -328,6 +336,7 @@ export function OfficeBedroom({id,name,skinId,themeOwner,roomLayout,phase,bedtim
               if(Math.hypot(event.clientX-grip.start[0],event.clientY-grip.start[1])<7) return
               look.cancel(id)
               grip.liftedAt=performance.now()
+              grip.variant=nextPickupVariant(id,skinId)
             }
             setHeld(draggedFoot(event,grip))
           }}
@@ -343,7 +352,7 @@ export function OfficeBedroom({id,name,skinId,themeOwner,roomLayout,phase,bedtim
             if(bedtime || !taskIdle || event.clientX<box.left || event.clientX>box.right || event.clientY<box.top || event.clientY>box.bottom) return
             const timestamp=Date.now()
             const landingStartedAt=landingStartForRelease(performance.now(),grip.liftedAt)
-            lastDrop.current={facing:grip.facing,landingStartedAt}
+            lastDrop.current={facing:grip.facing,landingStartedAt,variant:grip.variant}
             if(!reduceMotion && event.pointerType==='mouse') look.begin(id,event.clientX,event.clientY,landingStartedAt+LANDING_MS)
             setInvitation(null);setJourney(bedroomDropJourney(roomId,foot,routine,timestamp));setSample(timestamp)
           }}

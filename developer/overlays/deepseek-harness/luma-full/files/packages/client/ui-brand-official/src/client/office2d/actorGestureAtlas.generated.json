@@ -558,15 +558,15 @@
     ],
     "figureHeight": 256,
     "foot": [
-      198,
+      188,
       300
     ],
     "grip": [
       192,
       60
     ],
-    "src": "/luma-office/luma-plugin-art/idle-gestures/longmama-base.965cd412a7ad.png",
-    "sha256": "965cd412a7ad8e2f93a496e055c90443ce35f7a1071da871610f4efb15779655",
+    "src": "/luma-office/luma-plugin-art/idle-gestures/longmama-base.de83d41cf0e9.png",
+    "sha256": "de83d41cf0e9d52c2f34595486dd63f73f4c2b920ab6c3b0138ea637ceb28f3d",
     "columns": 8,
     "count": 16,
     "actions": [
@@ -696,15 +696,15 @@
     ],
     "figureHeight": 256,
     "foot": [
-      192,
+      196,
       300
     ],
     "grip": [
       192,
       60
     ],
-    "src": "/luma-office/luma-plugin-art/idle-gestures/lu-mi-base.2137480720d4.png",
-    "sha256": "2137480720d4824fbff514604b20a7bc3a2034f90ca4bbfb2c7d15fa8b748b4a",
+    "src": "/luma-office/luma-plugin-art/idle-gestures/lu-mi-base.f209ebaeead2.png",
+    "sha256": "f209ebaeead2ec376628dca4768e978c93bd186213854c8bce80f0b9c1bd0151",
     "columns": 8,
     "count": 16,
     "actions": [
@@ -765,15 +765,15 @@
     ],
     "figureHeight": 256,
     "foot": [
-      192,
+      190,
       300
     ],
     "grip": [
       192,
       60
     ],
-    "src": "/luma-office/luma-plugin-art/idle-gestures/lu-mi-v1.55f3b5fd15bc.png",
-    "sha256": "55f3b5fd15bc4e0be19e3877fa18132b67792582999d9dfd76b8c947073f7dd0",
+    "src": "/luma-office/luma-plugin-art/idle-gestures/lu-mi-v1.fea2bb99068b.png",
+    "sha256": "fea2bb99068b113da1a09a7796c36f9afe984563557b606f8b69a14e5d137aac",
     "columns": 8,
     "count": 16,
     "actions": [

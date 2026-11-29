@@ -1,0 +1,174 @@
+{
+  "costume": "longmama-base",
+  "approvedStanceSourceSha256": "b0c6ca011359e322ee918d43c80fb2d11cfe81561fc60311f042fea833e8da8c",
+  "walks": {
+    "down": {
+      "frames": 6,
+      "sourceSha256": "4fe0b5ba060ddad422b2d08ff42b6cdbdb9f40f663109c606f851ded8445ef39",
+      "outputSha256": "556ba505a444b7ece49a1d749b3651cdd7d570115ad2109f71854a874f3e0ed6",
+      "soleRow": 258,
+      "durationsMs": [
+        150,
+        90,
+        155,
+        125,
+        90,
+        140
+      ],
+      "cycleMs": 750
+    },
+    "left": {
+      "frames": 12,
+      "sourceSha256": "4c5a8bc8484fa10ce7a9e84e5ef18297dcbec4eb618a174acf0706dbe9a722ee",
+      "outputSha256": "f6444c428392397191ff4d53eb65ab910c92441bb356b00930ad9a1a78ae19f8",
+      "soleRow": 258,
+      "durationsMs": [
+        128,
+        106,
+        77,
+        68,
+        64,
+        68,
+        128,
+        106,
+        77,
+        68,
+        64,
+        68
+      ],
+      "cycleMs": 1022
+    },
+    "up": {
+      "frames": 6,
+      "sourceSha256": "a30c6aeac5eb51ab4db4cbb603c321a7ddb7ee040cacd057680b20b22da25150",
+      "outputSha256": "f635b56f40095f3eb637ee3b7e261b83f10ac748578a288cd6c41c124b1f1831",
+      "soleRow": 258,
+      "durationsMs": [
+        155,
+        135,
+        90,
+        125,
+        95,
+        150
+      ],
+      "cycleMs": 750
+    },
+    "right": {
+      "frames": 12,
+      "sourceSha256": "4edcaa1248f6f5f592be89d27d7c6bfa9bb79a9002c1c8099e37a60856d7d806",
+      "outputSha256": "6e686e5610e8fcc2f21cefc2c874574233af5820fc5ba63f96ab5264d082e5ce",
+      "soleRow": 258,
+      "durationsMs": [
+        128,
+        106,
+        77,
+        68,
+        64,
+        68,
+        128,
+        106,
+        77,
+        68,
+        64,
+        68
+      ],
+      "cycleMs": 1022
+    }
+  },
+  "nativeRenderSamples": [
+    "Bow",
+    "drowsy",
+    "edge-bottom",
+    "edge-left",
+    "edge-right",
+    "greet",
+    "idle",
+    "ledge",
+    "lunch",
+    "Pat",
+    "SignatureA",
+    "SignatureB",
+    "Snack",
+    "Turn"
+  ],
+  "liveDragRecords": {
+    "bedroom": [
+      {
+        "key": "longmama-base",
+        "mode": "bedroom",
+        "draws": [
+          0,
+          1,
+          2,
+          0,
+          1,
+          2
+        ],
+        "landings": [
+          "landing",
+          "landing",
+          "landing",
+          "landing",
+          "landing",
+          "landing"
+        ]
+      }
+    ],
+    "office": [
+      {
+        "key": "longmama-base",
+        "mode": "office",
+        "draws": [
+          0,
+          1,
+          2,
+          1,
+          0,
+          2
+        ],
+        "landings": [
+          "landing",
+          "landing",
+          "landing",
+          "landing",
+          "landing",
+          "landing"
+        ]
+      }
+    ],
+    "theme": [
+      {
+        "key": "longmama-base",
+        "mode": "theme",
+        "draws": [
+          1,
+          2,
+          0,
+          2,
+          0,
+          1
+        ],
+        "landings": [
+          "landing",
+          "landing",
+          "landing",
+          "landing",
+          "landing",
+          "landing"
+        ]
+      }
+    ]
+  },
+  "seatedScreenshotsConfirmed": 19,
+  "officeSeatBindingsConfirmed": 81,
+  "bedroomDeskBindingsConfirmed": 15,
+  "releaseSpecificSeatSources": [
+    "/luma-office/luma-plugin-art/bedroom-seated/longmama-base-quarter.c9a934388153.webp",
+    "/luma-office/luma-plugin-art/bedroom-seated/longmama-base-side.952cda44272e.webp",
+    "/luma-office/luma-plugin-art/office-reception/longmama-base.dd0bcd0e913d.webp",
+    "/luma-office/luma-plugin-art/rear-desk/longmama-base-high.2a453f8ef203.webp",
+    "/luma-office/luma-plugin-art/rear-desk/longmama-base.f9ac877cbfa5.webp"
+  ],
+  "sourceOfSeatCheck": "release-069 development build, new longmama-only seating indexes",
+  "standingAndGestureChecks": "Web gait/pose/eye/gesture tests 15 passed; native continuity and edge checks 2 passed"
+}

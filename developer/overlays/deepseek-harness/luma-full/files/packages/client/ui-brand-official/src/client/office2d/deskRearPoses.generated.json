@@ -2600,8 +2600,6 @@
     }
   },
   "longmama-base": {
-    "src": "/luma-office/luma-plugin-art/rear-desk/longmama-base.efd446ae4dd6.webp",
-    "sha256": "efd446ae4dd62bb71a638231da195be1a62710177537fb82cb121c494da9f0df",
     "cell": [
       352,
       352
@@ -2610,8 +2608,8 @@
     "preferOblique": false,
     "rear": {
       "hip": [
-        176,
-        249
+        176.0,
+        249.0
       ],
       "head": [
         176.0,
@@ -2630,14 +2628,14 @@
       "ankleLine": 281,
       "headHeight": 116,
       "knee": [
-        194.76,
-        262.18
+        203.0,
+        263.16
       ],
       "sole": [
-        189.64,
-        301.73
+        191.0,
+        305.64
       ],
-      "soleY": 301.73,
+      "soleY": 305.64,
       "wristsOccluded": true,
       "nearElbow": [
         228.86,
@@ -2648,8 +2646,8 @@
     },
     "oblique": {
       "hip": [
-        176,
-        249
+        176.0,
+        249.0
       ],
       "head": [
         176.0,
@@ -2657,36 +2655,36 @@
       ],
       "palms": [
         [
-          232.36,
-          179.4
+          242.2,
+          175.72
         ],
         [
-          264.88,
-          185.2
+          272.25,
+          182.34
         ]
       ],
       "ankleLine": 281,
       "headHeight": 116,
       "knee": [
-        236.7,
-        246.1
+        239.34,
+        240.84
       ],
       "sole": [
-        230.19,
-        304.1
+        253.49,
+        306.93
       ],
-      "soleY": 304.1,
+      "soleY": 306.93,
       "nearElbow": [
         222,
         198
       ],
       "cuffRadius": 11,
-      "forearm": "M221.31 209.68 L266.60 190.95 L270.63 183.48 L263.16 179.45 L215.02 188.60Z"
+      "forearm": "M225.27 208.50 L274.70 190.22 L269.80 174.46 L218.73 187.50Z"
     },
     "highOblique": {
       "hip": [
-        176,
-        249
+        176.0,
+        249.0
       ],
       "head": [
         176.0,
@@ -2694,12 +2692,12 @@
       ],
       "palms": [
         [
-          237.97,
-          166.51
+          240.93,
+          168.74
         ],
         [
-          259.27,
-          187.13
+          262.51,
+          186.7
         ]
       ],
       "ankleLine": 267,
@@ -2709,182 +2707,18 @@
         225.8
       ],
       "sole": [
-        241.84,
-        290.24
+        248.33,
+        292.88
       ],
-      "soleY": 290.24,
+      "soleY": 292.88,
       "nearElbow": [
         222.48,
         200.02
       ],
       "cuffRadius": 10,
-      "forearm": "M222.01 210.78 L261.25 192.79 L264.93 185.15 L257.29 181.47 L215.40 191.91Z",
-      "src": "/luma-office/luma-plugin-art/rear-desk/longmama-base-high.855d12365a28.webp",
-      "sha256": "855d12365a28fa5a0b13605c4a52d81229ecd83d4072988a5bc21dfd0369f9ad"
-    },
-    "joints": {
-      "bedroom.shop.alpine-library.v1": {
-        "room": "bedroom.shop.alpine-library.v1",
-        "cell": [
-          448,
-          552
-        ],
-        "count": 8,
-        "hip": [
-          210,
-          255
-        ],
-        "head": [
-          210.0,
-          93.89
-        ],
-        "headHeight": 116,
-        "palms": [
-          [
-            265.87,
-            177.67
-          ],
-          [
-            298.73,
-            207.74
-          ]
-        ],
-        "knee": [
-          318.45,
-          259.3
-        ],
-        "sole": [
-          351.31,
-          345.22
-        ],
-        "ankleLine": 294,
-        "soleY": 345.22,
-        "castors": [
-          [
-            62.12,
-            383.89
-          ],
-          [
-            140.99,
-            435.44
-          ],
-          [
-            321.73,
-            418.26
-          ],
-          [
-            223.14,
-            353.81
-          ]
-        ],
-        "nearElbow": [
-          268.73,
-          216.74
-        ],
-        "cuffRadius": 10,
-        "forearm": "M267.77 227.47 L300.45 213.49 L304.48 206.02 L297.01 201.99 L262.03 208.31Z",
-        "hands": [
-          206,
-          141,
-          154,
-          105
-        ],
-        "imageSize": [
-          1296,
-          665
-        ],
-        "nightTint": [
-          0.7078,
-          0.7062,
-          0.75
-        ],
-        "src": "/luma-office/luma-plugin-art/rear-desk/alpine-longmama-base-joint.d4ff8de32fb1.webp",
-        "rail": [
-          256.01,
-          224.93
-        ]
-      },
-      "bedroom.shop.rose-sketchbook.v1": {
-        "room": "bedroom.shop.rose-sketchbook.v1",
-        "cell": [
-          448,
-          552
-        ],
-        "count": 8,
-        "hip": [
-          210,
-          255
-        ],
-        "head": [
-          210.0,
-          81.0
-        ],
-        "headHeight": 116,
-        "palms": [
-          [
-            296.41,
-            152.92
-          ],
-          [
-            324.07,
-            176.12
-          ]
-        ],
-        "knee": [
-          330.98,
-          236.44
-        ],
-        "sole": [
-          358.63,
-          315.32
-        ],
-        "ankleLine": 278,
-        "soleY": 315.32,
-        "castors": [
-          [
-            82.11,
-            408.12
-          ],
-          [
-            168.52,
-            445.24
-          ],
-          [
-            286.04,
-            422.04
-          ],
-          [
-            282.59,
-            371.0
-          ]
-        ],
-        "nearElbow": [
-          294.07,
-          185.12
-        ],
-        "cuffRadius": 10,
-        "forearm": "M293.11 195.85 L325.79 181.87 L329.82 174.40 L322.35 170.37 L287.37 176.69Z",
-        "hands": [
-          237,
-          116,
-          148,
-          98
-        ],
-        "imageSize": [
-          1248,
-          658
-        ],
-        "nightTint": [
-          0.6531,
-          0.6139,
-          0.7172
-        ],
-        "src": "/luma-office/luma-plugin-art/rear-desk/rose-longmama-base-joint.1643de686a58.webp",
-        "rail": [
-          251.48,
-          192.36
-        ]
-      }
+      "forearm": "M225.64 209.51 L264.88 193.82 L260.14 179.58 L219.32 190.53Z",
+      "src": "/luma-office/luma-plugin-art/rear-desk/longmama-base-high.2a453f8ef203.webp",
+      "sha256": "2a453f8ef203ca62e3e0e0df9500414dba3f4868330652d394720e9d1dfa4a8e"
     },
     "shallow": {
       "hip": [
@@ -2920,9 +2754,12 @@
         193.94,
         196.0
       ],
-      "cuffRadius": 8.8,
-      "forearm": "M196.11 205.42 L214.31 187.96 L215.42 179.55 L207.01 178.44 L185.41 191.44Z"
-    }
+      "cuffRadius": 0,
+      "forearm": "M0 0Z",
+      "wristsOccluded": true
+    },
+    "src": "/luma-office/luma-plugin-art/rear-desk/longmama-base.5af420acfee5.webp",
+    "sha256": "5af420acfee5560c114048c55cb39ff766a2c38e1e5aff0ec778a35393718eda"
   },
   "longmama-v1": {
     "src": "/luma-office/luma-plugin-art/rear-desk/longmama-v1.f14b0992b9af.webp",

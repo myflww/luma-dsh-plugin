@@ -1,6 +1,7 @@
 import type { Dispatch, MutableRefObject, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, SetStateAction } from 'react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { advanceOfficeActorPortraitTap, type OfficeActorPortraitTap, type OfficeEmployeeDestination } from './office2d/actorPortraitActivation.ts'
+import { nextPickupVariant } from './office2d/pickupVariants.ts'
 import { LANDING_MS, landingStartForRelease } from './office2d/actorMotion.ts'
 import type { PostDropLook } from './office2d/postDropLook.ts'
 import { desktopDropPoint, type DesktopPetDrop } from './office2d/scenePlacement.ts'
@@ -104,7 +105,7 @@ export function useOfficeSceneInteractions({ canvasRef, scrollerRef, actorRef, s
     } else if (!suppressPointerClick) registerActorTap(event, employeeId)
   }, [onCharacterClick, paperPlanePick, registerActorTap])
 
-  const startActorDrag = useCallback((event: ReactPointerEvent<HTMLElement>, employee: OfficeSceneEmployee) => {
+  const startActorDrag = useCallback((event: ReactPointerEvent<HTMLElement>, employee: OfficeSceneEmployee, skinId?: string) => {
     if (event.button !== 0 || event.isPrimary === false || !presentationActiveRef.current) return
     const actor = actorRef.current[employee.id]
     if (!actor || actorDragRef.current) return
@@ -140,7 +141,7 @@ export function useOfficeSceneInteractions({ canvasRef, scrollerRef, actorRef, s
       look.cancel(employee.id)
       pending.liftedAt = performance.now()
       pendingActorTapRef.current = null
-      const next = { ...actorRef.current, [employee.id]: { ...liveActor, mode: 'drag' as const, route: null, trafficYield: null, waitStreak: 0 } }
+      const next = { ...actorRef.current, [employee.id]: { ...liveActor, pickupVariant:nextPickupVariant(employee.id,skinId), mode: 'drag' as const, route: null, trafficYield: null, waitStreak: 0 } }
       actorRef.current = next
       setActors(next)
       const seat: SeatDragState = { employeeId: employee.id, workstationId: null }
@@ -246,7 +247,7 @@ export function useOfficeSceneInteractions({ canvasRef, scrollerRef, actorRef, s
         trafficYield: null,
         waitStreak: 0,
       } : position ? {
-        ...drag.startRuntime, position:{x:position[0],y:position[1]}, mode: 'idle' as const,
+        ...drag.startRuntime, pickupVariant:actor.pickupVariant, position:{x:position[0],y:position[1]}, mode: 'idle' as const,
         route:null, waypointIndex:0, targetWorkstationId:null, trafficYield:null, waitStreak:0,
         landedAt, placedUntil:performance.now()+9000,
       } : drag.startRuntime,

@@ -18,6 +18,9 @@ it('preserves the installed gait for peers and each original pose and exposure f
         expect(atlas.sourceSha256).toBe(getOfficeAsset(asset).sha256)
         expect(atlas.count).toBe(timeline.order.length*2)
         expect(atlas.frameDurationsMs).toEqual(timeline.durations.flatMap(d=>[d/2,d/2]))
+      }else if(id==='longmama'&&!skin){
+        expect(atlas.count).toBe(timeline.order.length)
+        expect(atlas.frameDurationsMs).toEqual(timeline.durations)
       }else{
         expect(atlas.count).toBe(4)
         expect(atlas.frameDurationsMs).toHaveLength(4)

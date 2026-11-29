@@ -4,7 +4,9 @@ import type { PostDropLook } from './office2d/postDropLook.ts'
 import type { IdleGestureSequence } from './office2d/idleGestures.ts'
 import { useEffect, useRef, type SVGProps } from 'react'
 import { actorMotionFrame, LANDING_MS, motionPhase, sampleGripLag, type ActorMotion } from './office2d/actorMotion.ts'
-import type { ActorPoseAtlas } from './office2d/actorPoseAtlas.ts'
+import { pickupAtlasFrame, type PickupVariant } from './office2d/pickupVariants.ts'
+import { drawPickupLayers, samplePickupDynamics, visiblePickupAngles, type PickupDynamics } from './office2d/pickupDynamics.ts'
+import { getActorPickupAtlas, getActorPickupLayers, type ActorPoseAtlas } from './office2d/actorPoseAtlas.ts'
 
 type Props = {
   atlas: ActorPoseAtlas
@@ -14,6 +16,7 @@ type Props = {
   look?: PostDropLook | undefined
   motion: ActorMotion
   landingStartedAt?: number | undefined
+  pickupVariant?: PickupVariant | undefined
   footX: number
   footY: number
   bodyHeight: number
@@ -24,10 +27,14 @@ type Props = {
 
 /** Draw one full articulated exposure. Only the source rectangle changes,
  * so the floor point and event target remain stable throughout a gesture. */
-export function ActorMotionLayer({atlas, id, skinId, sequence, look, motion, landingStartedAt, footX, footY, bodyHeight, paused, asCanvas, onError, ...viewport}: Props) {
+export function ActorMotionLayer({atlas, id, skinId, sequence, look, motion, landingStartedAt, pickupVariant, footX, footY, bodyHeight, paused, asCanvas, onError, ...viewport}: Props) {
   const picture = useRef<SVGSVGElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const baseLayer=useRef<SVGImageElement>(null)
+  const pickupLayer=useRef<SVGImageElement>(null)
+  const pickupArt=pickupVariant!==undefined && pickupVariant!==0 && motion!=='idle' ? getActorPickupAtlas(id,skinId) : undefined
+  const layerArt=pickupVariant!==undefined && !paused && motion!=='idle' ? getActorPickupLayers(id,skinId) : undefined
+  const releasedAngles=useRef<readonly number[] | undefined>(undefined)
   const gestureLayer=useRef<SVGImageElement>(null)
   const lookLayer=useRef<SVGForeignObjectElement>(null)
   const lookCanvas=useRef<HTMLCanvasElement>(null)
@@ -70,6 +77,17 @@ export function ActorMotionLayer({atlas, id, skinId, sequence, look, motion, lan
     const lookImages=decodedLook.current?.src===lookArt?.src ? decodedLook.current : undefined
     const extras = gestures && !paused && motion!=='held' ? new Image() : null
     if(extras)extras.src=gestures!.src
+    const load=(src:string | undefined)=>{
+      if (!src) return
+      const image=new Image()
+      image.src=src
+      return image
+    }
+    const alternate=load(pickupArt?.src), layers=load(layerArt?.src)
+    let dynamics:PickupDynamics | undefined
+    if (motion==='held') releasedAngles.current=undefined
+    let previousSource=''
+    let previousLayered=false
     let lastGesture: string | undefined
     if (motion === 'landing' && landingStart !== undefined) neutralAt.current=landingStart+LANDING_MS
     let elapsed = motion === 'idle' && neutralAt.current !== undefined && !paused
@@ -108,30 +126,44 @@ export function ActorMotionLayer({atlas, id, skinId, sequence, look, motion, lan
         landingStart === undefined || resumeIdle ? elapsed : now-landingStart,
         phase, lag, paused, atlas.idleDurationsMs,
         extras?.complete && extras.naturalWidth ? gestures?.actions : undefined,releasedPose.current)
-      const index=exposure.frame
-      const art=gaze && lookArt ? lookArt : exposure.gesture && gestures ? gestures : atlas
+      const alternateIndex=pickupAtlasFrame(pickupVariant,exposure.frame)
+      const useAlternate=alternateIndex!==undefined && !!alternate?.complete && !!alternate.naturalWidth && !!pickupArt && !gaze && !exposure.gesture
+      if(motion==='held' && layerArt) dynamics=samplePickupDynamics(dynamics,pointer.current.footX,pointer.current.footY,now,pointer.current.bodyHeight)
+      const angles=visiblePickupAngles(motion,landingStart===undefined ? elapsed : now-landingStart,dynamics,releasedAngles.current)
+      if(motion==='held') releasedAngles.current=angles
+      const layered=!!(angles && layerArt && layers?.complete && layers.naturalWidth && pickupVariant!==undefined)
+      if(layered) lookContext??=lookCanvas.current?.getContext('2d')
+      const paintLayers=layered && !!lookContext
+      const index=useAlternate ? alternateIndex : exposure.frame
+      const art=useAlternate ? pickupArt : gaze && lookArt ? lookArt : exposure.gesture && gestures ? gestures : atlas
       const eyesImage=lookImages?.eyes.complete && lookImages.eyes.naturalWidth ? lookImages.eyes : undefined
       const eye=gaze?(eyesImage?gaze.eyes:gaze.head):-1
-      if(motion==='held') releasedPose.current=index
+      if(motion==='held') releasedPose.current=exposure.frame
       if(motion==='idle') releasedPose.current=undefined
-      if (frame !== index || lastGesture!==exposure.gesture || lastEye!==eye) {
+      if (paintLayers || previousLayered!==paintLayers || art.src!==previousSource || frame !== index || lastGesture!==exposure.gesture || lastEye!==eye) {
+        previousLayered=paintLayers
+        previousSource=art.src
         lastEye=eye
         lastGesture=exposure.gesture
         frame = index
-        if(gaze && lookArt && lookImages && lookContext){
+        if(paintLayers && angles && layerArt && layers && pickupVariant!==undefined && lookContext) {
+          lookContext.clearRect(0,0,width,height)
+          drawPickupLayers(lookContext,layers,layerArt,pickupVariant,angles)
+        }else if(gaze && lookArt && lookImages && lookContext){
           drawActorLook(lookContext,lookArt,lookImages.head,index,eyesImage,eye)
         }else if(sheet && context){
           context.clearRect(0,0,width,height)
-          context.drawImage(exposure.gesture ? extras! : sheet,
+          context.drawImage(useAlternate ? alternate! : exposure.gesture ? extras! : sheet,
             (index % art.columns)*art.cell[0],Math.floor(index/art.columns)*art.cell[1],...art.cell,0,0,width,height)
         }
         if(!asCanvas){
-          if(baseLayer.current)baseLayer.current.style.display=exposure.gesture||gaze?'none':''
+          if(baseLayer.current)baseLayer.current.style.display=exposure.gesture||gaze||paintLayers||useAlternate?'none':''
+          if(pickupLayer.current)pickupLayer.current.style.display=useAlternate && !paintLayers?'':'none'
           if(gestureLayer.current)gestureLayer.current.style.display=exposure.gesture?'':'none'
           if(lookLayer.current){
             const layer=lookLayer.current
-            layer.style.display=gaze?'':'none'
-            if(gaze){
+            layer.style.display=gaze||paintLayers?'':'none'
+            if(gaze||paintLayers){
               layer.setAttribute('x',String(index%art.columns*width))
               layer.setAttribute('y',String(Math.floor(index/art.columns)*height))
             }
@@ -140,7 +172,8 @@ export function ActorMotionLayer({atlas, id, skinId, sequence, look, motion, lan
             index%art.columns*art.cell[0],Math.floor(index/art.columns)*art.cell[1],...art.cell,
           ].join(' '))
         }
-        target.dataset.displayedPoseSrc=art.src
+        target.dataset.displayedPoseSrc=paintLayers ? layerArt!.src : art.src
+        target.dataset.pickupLayered=String(paintLayers)
         if(gaze)target.dataset.lookEyes=String(eye)
         else delete target.dataset.lookEyes
         if(exposure.gesture)target.dataset.idleGesture=exposure.gesture
@@ -160,6 +193,9 @@ export function ActorMotionLayer({atlas, id, skinId, sequence, look, motion, lan
       }
       if (!sheet || sheet.complete && sheet.naturalWidth) paint(performance.now())
     }
+    if(paused && alternate)alternate.onload=()=>{
+      if(!sheet || sheet.complete && sheet.naturalWidth) paint(performance.now())
+    }
     if (sheet) {
       if(sheet.complete) {
         if(sheet.naturalWidth)paint(performance.now())
@@ -171,16 +207,19 @@ export function ActorMotionLayer({atlas, id, skinId, sequence, look, motion, lan
     } else paint(performance.now())
     document.addEventListener('visibilitychange', visibility)
     return () => {
+      if(alternate)alternate.onload=null
       if (sheet) {sheet.onload=null; sheet.onerror=null}
       cancelAnimationFrame(token)
       document.removeEventListener('visibilitychange', visibility)
     }
-  }, [atlas, gestures, sequence, look, lookArt, id, motion, landingStart, paused, phase, asCanvas])
+  }, [atlas, gestures, sequence, look, lookArt, id, motion, landingStart, paused, phase, asCanvas, pickupVariant, pickupArt, layerArt])
   if (asCanvas) return <canvas ref={canvas} className={viewport.className} width={width} height={height}
-    data-actor-motion={motion} data-pose-frame={initial} aria-hidden="true"/>
-  return <svg {...viewport} ref={picture} data-actor-motion={motion} data-pose-frame={initial}
+    data-actor-motion={motion} data-pickup-variant={motion==='idle'?undefined:pickupVariant} data-pose-frame={initial} aria-hidden="true"/>
+  return <svg {...viewport} ref={picture} data-actor-motion={motion} data-pickup-variant={motion==='idle'?undefined:pickupVariant} data-pose-frame={initial}
     viewBox={rect(initial)} preserveAspectRatio="none" overflow="hidden" aria-hidden="true">
     <image ref={baseLayer} href={atlas.src} width={atlas.columns * width} height={Math.ceil(atlas.count / atlas.columns) * height} onError={onError}/>
+    {pickupArt && <image ref={pickupLayer} href={pickupArt.src} style={{display:'none'}}
+      width={pickupArt.columns*width} height={Math.ceil(pickupArt.count/pickupArt.columns)*height}/>}
     {gestures && !paused && motion!=='held' && <image ref={gestureLayer} href={gestures.src} style={{display:'none'}}
       width={gestures.columns*gestures.cell[0]} height={Math.ceil(gestures.count/gestures.columns)*gestures.cell[1]}/>}
     {lookArt && <foreignObject ref={lookLayer} width={width} height={height} style={{display:'none'}}>

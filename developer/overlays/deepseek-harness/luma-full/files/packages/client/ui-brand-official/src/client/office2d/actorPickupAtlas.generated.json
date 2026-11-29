@@ -1,0 +1,59 @@
+{
+  "longmama-base": {
+    "cell": [
+      384,
+      336
+    ],
+    "figureHeight": 256,
+    "foot": [
+      188,
+      300
+    ],
+    "grip": [
+      192,
+      60
+    ],
+    "src": "/luma-office/luma-plugin-art/pickup-variants/longmama-base.b5b3a8b15952.png",
+    "sha256": "b5b3a8b15952a1832ebf49f21eebafc3558755e744a5294c0e1241e38d6a7bde",
+    "columns": 8,
+    "count": 80
+  },
+  "lu-mi-base": {
+    "cell": [
+      384,
+      336
+    ],
+    "figureHeight": 256,
+    "foot": [
+      196,
+      300
+    ],
+    "grip": [
+      192,
+      60
+    ],
+    "src": "/luma-office/luma-plugin-art/pickup-variants/lu-mi-base.22a881e8fcfd.png",
+    "sha256": "22a881e8fcfdeced0fecce063e3c8129895aa4949474754814263e1180bdc277",
+    "columns": 8,
+    "count": 80
+  },
+  "lu-mi-v1": {
+    "cell": [
+      384,
+      336
+    ],
+    "figureHeight": 256,
+    "foot": [
+      190,
+      300
+    ],
+    "grip": [
+      192,
+      60
+    ],
+    "src": "/luma-office/luma-plugin-art/pickup-variants/lu-mi-v1.1427005236db.png",
+    "sha256": "1427005236dbd86c8aae171c496c47d1480661a8476aa25a9c4c3d8b80aefe91",
+    "columns": 8,
+    "count": 80
+  }
+}

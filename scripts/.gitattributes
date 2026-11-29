@@ -1,0 +1,2 @@
+# Keep the installer byte-identical to the SHA-256 listed in the release.
+Get-Luma-DSH.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

@@ -1,7 +1,7 @@
 import { gestureSequenceFor, type IdleGestureSequence } from './office2d/idleGestures.ts'
 import { ActorMotionLayer } from './ActorMotionLayer.tsx'
 import { LANDING_MS } from './office2d/actorMotion.ts'
-import { getActorPoseAtlas } from './office2d/actorPoseAtlas.ts'
+import { getActorPoseAtlas, preloadActorPoseArt } from './office2d/actorPoseAtlas.ts'
 import { standingFigureHeight } from './office2d/officeFigureScale.ts'
 import { getOfficeAsset } from './office2d/assets.ts'
 import { OfficeSkinSelectionNotices } from './OfficeSkinSelectionNotices.tsx'
@@ -437,9 +437,8 @@ function ClassicOfficeSceneSurface({
         const button = canvas && hitOfficeActorAtPoint(canvas, event.clientX, event.clientY)
         const employee = employees.find(item => item.id === button?.dataset.employeeId)
         if (!employee) return
-        const pose = getActorPoseAtlas(employee.id,employeeSkins[employee.id])
-        if (pose) { const image=new Image(); image.src=pose.src; void image.decode?.().catch(()=>{}) }
-        startActorDrag(event, { ...employee, canDrag: employeeDestination === 'contact' || employee.canDrag && !manualActions[employee.id] })
+        preloadActorPoseArt(employee.id,employeeSkins[employee.id],!reducedMotion)
+        startActorDrag(event, { ...employee, canDrag: employeeDestination === 'contact' || employee.canDrag && !manualActions[employee.id] }, employeeSkins[employee.id])
       }}
       onClickCapture={event => {
         if (event.detail > 0 && event.target instanceof Element && event.target.closest('.lumaOfficeEmployee')) {
@@ -606,7 +605,7 @@ function ClassicOfficeSceneSurface({
                 >
                   {pose && motion ? <ActorMotionLayer atlas={pose} id={employee.id} skinId={skinId} motion={motion} look={look}
                     sequence={gestureSequenceFor(gestureSequences.current,pose.src)}
-                    landingStartedAt={actor.landedAt}
+                    landingStartedAt={actor.landedAt} pickupVariant={actor.pickupVariant}
                     footX={foot.x} footY={foot.y} bodyHeight={bodyHeight} paused={drawingPaused || reducedMotion}
                     asCanvas className="lumaOfficeArticulatedPose"
                     onError={() => setMissingPoses(current => new Set([...current, pose.src]))}/> : <SpriteStripCanvas

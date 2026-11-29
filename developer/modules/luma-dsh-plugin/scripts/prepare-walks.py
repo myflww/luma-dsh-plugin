@@ -3,6 +3,7 @@
 Run from developer with node modules/luma-dsh-plugin/scripts/prepare-walks.mjs.
 Build-only dependencies: Python, Pillow, NumPy and OpenCV.
 """
+import argparse
 import hashlib
 import json
 import math
@@ -14,6 +15,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image
+
 
 ROOT = Path("modules/luma-dsh-plugin")
 ART = Path("luma-office/luma-plugin-art")
@@ -201,29 +203,85 @@ def pack_atlas(asset, stage, atlas, cell_w, cell_h, cols, count, timings=None):
     return data, {"path": url, "sha256": sha, "bytes": len(binary)}
 
 
+def contact_frame(frame):
+    _, sole, height = landmarks(frame)
+    fitted_h = np.clip(height, FIGURE - 2, FIGURE + 2)
+    ratio = fitted_h / height
+    cell_w, cell_h = frame.size
+    half = cell_w * .5
+    return frame.transform((cell_w, cell_h), Image.Transform.AFFINE,
+        (1/ratio, 0, half - half/ratio, 0, 1/ratio, sole - SOLE/ratio),
+        resample=Image.Resampling.BICUBIC)
+
+
+def pack_interpolated(asset, stage, registered, samples, timings):
+    cells = [premultiply(im) for im in registered]
+    planes = [cv2.cvtColor(np.uint8((c[:, :, :3] + .36 * (1 - c[:, :, 3:4])) * 255),
+                          cv2.COLOR_RGB2GRAY) for c in cells]
+    cell_w, cell_h = registered[0].size
+    count = len(samples)
+    cols = math.ceil(math.sqrt(count * cell_h / cell_w))
+    atlas = Image.new("RGBA", (cols * cell_w, math.ceil(count / cols) * cell_h))
+    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    dis.setFinestScale(0)
+    grid = np.indices((cell_h, cell_w), dtype="float32")[::-1].transpose(1, 2, 0).copy()
+    flow = {}
+    for index, (j, k, fraction) in enumerate(samples):
+        frame = registered[j]
+        if fraction:
+            if (j, k) not in flow:
+                flow[j, k] = (smooth_flow(dis.calc(planes[j], planes[k], None)),
+                              smooth_flow(dis.calc(planes[k], planes[j], None)))
+            forward, backward = flow[j, k]
+            # Fix the planted sole through the in-betweens and the wrap.
+            frame = contact_frame(inbetween(cells[j], cells[k], forward, backward, fraction, grid))
+        atlas.paste(frame, (index % cols * cell_w, index // cols * cell_h))
+    return pack_atlas(asset, stage, atlas, cell_w, cell_h, cols, count, timings)
+
+
+def compile_painted(asset, stage, painted, original):
+    row = ("down", "left", "up", "right").index(asset["direction"])
+    keys = painted_keys(painted)[row*4:row*4+4]
+    keys=register(keys)
+    frames = []
+    for i, frame in enumerate(keys):
+        _, floor, _ = landmarks(frame)
+        if floor != SOLE:
+            grounded = Image.new("RGBA", frame.size)
+            grounded.paste(frame, (0, SOLE-floor))
+            frame = grounded
+        if asset["direction"] in ("left", "right"):
+            frame = profile_depth(frame, asset["direction"], i)
+        frames.append(frame)
+    if original:
+        # The catalog still owns elapsed time and screen-space calibration.
+        # Advance through four new contact/passing drawings per existing loop.
+        timings = [duration / 2 for duration in asset["durations"] for _ in range(2)]
+        samples = []
+        for i in range(len(timings)):
+            position = i * len(frames) / len(timings)
+            start = int(position)
+            samples.append((start, (start + 1) % len(frames), position - start))
+        data, record = pack_interpolated(asset, stage, frames, samples, timings)
+        data["sourceSha256"] = asset["sha"]
+        data["keyDrawingSha256"] = hashlib.sha256(painted.read_bytes()).hexdigest()
+        return data, record
+    cell_w, cell_h = frames[0].size
+    atlas = Image.new("RGBA", (cell_w*4, cell_h))
+    for i, frame in enumerate(frames):
+        atlas.paste(frame, (i*cell_w, 0))
+    beats = [0, .27, .50, .77, 1]
+    times = [asset["cycleMs"] * a for a in beats]
+    durations = [times[i+1]-times[i] for i in range(4)]
+    return pack_atlas(asset, stage, atlas, cell_w, cell_h, 4, 4, durations)
+
+
 def compile_strip(asset, stage):
     painted = ROOT / "art/walk-keydrawings" / (asset["costume"] + ".png")
     original = asset["costume"].startswith("lu-mi-")
-    if painted.is_file() and not original:
-        row = ("down","left","up","right").index(asset["direction"])
-        frames = register(painted_keys(painted)[row*4:row*4+4])
-        cell_w,cell_h = frames[0].size
-        atlas = Image.new("RGBA",(cell_w*4,cell_h))
-        for i,frame in enumerate(frames):
-            _,floor,_=landmarks(frame)
-            if floor!=SOLE:
-                grounded=Image.new("RGBA",frame.size)
-                grounded.paste(frame,(0,SOLE-floor))
-                frame=grounded
-            if asset["direction"] in ("left","right"):
-                frame=profile_depth(frame,asset["direction"],i)
-            atlas.paste(frame,(i*cell_w,0))
-        # The physical cycle still covers the original navigation distance.
-        # Contacts are held a little longer than the two passing positions.
-        beats = [0, .27, .50, .77, 1]
-        times = [asset["cycleMs"] * a for a in beats]
-        durations = [times[i+1]-times[i] for i in range(4)]
-        return pack_atlas(asset, stage, atlas, cell_w, cell_h, 4, 4, durations)
+    historical = asset["costume"] == "longmama-base"
+    if painted.is_file() and not historical:
+        return compile_painted(asset, stage, painted, original)
     source = Path(asset["src"])
     if hashlib.sha256(source.read_bytes()).hexdigest() != asset["sha"]:
         raise ValueError("Source hash mismatch: " + asset["id"])
@@ -233,39 +291,27 @@ def compile_strip(asset, stage):
         columns = sheet.width // w
         frames = [sheet.crop((i % columns * w, i // columns * h, (i % columns+1)*w, (i // columns+1)*h)).convert("RGBA")
                   for i in range(total)]
-    registered = register(frames)
-    cells = [premultiply(im) for im in registered]
-    planes = [cv2.cvtColor(np.uint8((c[:, :, :3] + .36 * (1 - c[:, :, 3:4])) * 255),
-                          cv2.COLOR_RGB2GRAY) for c in cells]
+    if historical:
+        # Keep every painted silver-winged gait cel and its original hold time.
+        # The 4x4 art contact sheet is a preview, not a replacement for the
+        # six frontal/back and twelve profile drawings in the historical game.
+        cells=register(frames)
+        order=asset["order"]
+        cw,ch=cells[0].size
+        columns=math.ceil(math.sqrt(len(order)*ch/cw))
+        atlas=Image.new("RGBA",(columns*cw,math.ceil(len(order)/columns)*ch))
+        for i,key in enumerate(order):
+            picture=cells[key]
+            _,foot,_=landmarks(picture)
+            atlas.paste(picture,(i%columns*cw,i//columns*ch+SOLE-foot))
+        data,record=pack_atlas(asset,stage,atlas,cw,ch,columns,len(order),asset["durations"])
+        data["sourceSha256"]=asset["sha"]
+        return data,record
     order = asset["order"] if original else strip.get("frameOrder") or list(range(total))
     steps = 2 if original else STEPS
-    count = len(order) * steps
-    cell_w, cell_h = registered[0].size
-    cols = math.ceil(math.sqrt(count * cell_h / cell_w))
-    atlas = Image.new("RGBA", (cols * cell_w, math.ceil(count / cols) * cell_h))
-    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
-    dis.setFinestScale(0)
-    grid = np.indices((cell_h, cell_w), dtype="float32")[::-1].transpose(1, 2, 0).copy()
-    for i, j in enumerate(order):
-        k = order[(i + 1) % len(order)]
-        forward = smooth_flow(dis.calc(planes[j], planes[k], None))
-        backward = smooth_flow(dis.calc(planes[k], planes[j], None))
-        for n in range(steps):
-            index = i * steps + n
-            frame = registered[j] if n == 0 else inbetween(cells[j], cells[k], forward, backward, n / steps, grid)
-            # Flow can briefly lift both soles at a crossing. Constrain the planted
-            # foot and drawing height in the packed cells, including the loop seam.
-            if n:
-                _, sole, height = landmarks(frame)
-                fitted_h = np.clip(height, FIGURE - 2, FIGURE + 2)
-                ratio = fitted_h / height
-                half = cell_w * .5
-                frame = frame.transform((cell_w, cell_h), Image.Transform.AFFINE,
-                    (1/ratio, 0, half - half/ratio, 0, 1/ratio, sole - SOLE/ratio),
-                    resample=Image.Resampling.BICUBIC)
-            atlas.paste(frame, (index % cols * cell_w, index // cols * cell_h))
+    samples = [(j, order[(i+1) % len(order)], n / steps) for i, j in enumerate(order) for n in range(steps)]
     timings = [duration / steps for duration in asset["durations"] for _ in range(steps)] if original else None
-    data, record = pack_atlas(asset, stage, atlas, cell_w, cell_h, cols, count, timings)
+    data, record = pack_interpolated(asset, stage, register(frames), samples, timings)
     if original:
         data["sourceSha256"] = asset["sha"]
     return data, record
@@ -273,15 +319,23 @@ def compile_strip(asset, stage):
 
 def main():
     cv2.setNumThreads(2)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--keydrawings-only", action="store_true")
+    parser.add_argument("--costume", nargs="+", help="Rebuild only these costume keys")
+    args = parser.parse_args()
     assets = json.load(sys.stdin)
-    only_drawings = "--keydrawings-only" in sys.argv[1:]
-    meta = json.loads(METADATA.read_text(encoding="utf8")) if only_drawings else {}
+    if args.costume:
+        missing = set(args.costume) - {asset["costume"] for asset in assets}
+        if missing:
+            parser.error("Unknown costumes: " + ", ".join(sorted(missing)))
+        assets = [asset for asset in assets if asset["costume"] in args.costume]
+    meta = json.loads(METADATA.read_text(encoding="utf8")) if args.costume or args.keydrawings_only else {}
     records = []
     manifest = ROOT / "lib/asset-manifest.json"
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
         for asset in assets:
-            if only_drawings and not (ROOT / "art/walk-keydrawings" / (asset["costume"] + ".png")).is_file():
+            if args.keydrawings_only and not (ROOT / "art/walk-keydrawings" / (asset["costume"] + ".png")).is_file():
                 continue
             m, r = compile_strip(asset, stage)
             meta[asset["id"]] = m

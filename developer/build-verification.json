@@ -1,99 +1,34 @@
 {
-  "version": "0.6.5",
+  "version": "0.6.9",
   "platform": "Windows x64",
   "tests": {
-    "rendererAndDomain": 337,
-    "hostAndNative": 74,
+    "rendererAndDomain": 349,
+    "testSuites": 51,
+    "hostAndNative": 88,
     "failures": 0,
-    "skipped": 0
+    "skipped": 2
   },
-  "packageFiles": 2090,
+  "packageFiles": 2155,
   "artwork": {
-    "standaloneImages": 1229,
-    "verifiedPublicFiles": 1992,
+    "standaloneImages": 1293,
+    "verifiedPublicFiles": 2026,
     "localReferences": 540,
     "htmlPages": 127,
     "authoredPageCopies": 50,
     "glbModels": 36,
-    "desktopPetImages": 70,
-    "inlinedImages": 59
+    "pickupMotionFrames": 240,
+    "pickupMaterialLayers": 54,
+    "desktopPetImages": 100,
+    "inlinedImages": 60
   },
-  "packageDigests": {
-    "cordis.patch.yml": "5017a014506a399f5db4f08e523996c7c9ac68f2472c2809e022442db62a59cc",
-    "native-desktop/client.mjs": "877457c3a475edc183de07dbfbcd3855d4f1953904bc4c06e2b23c31801a6633",
-    "native-desktop/server.mjs": "cd7331e349aa01957ebdd9e12293330a5ef08ca46be11b64fd3a88cfeb46c064",
-    "native-desktop/DesktopPet.exe": "706261b80ace482c98a33b3e68a8a3852a168fc2d6c1d8c46deffb0d78dcd48e",
-    "package.json": "e4626de5f703489a2b5b669415f6a135993d40afa9544e79d64c1d49ce53676c"
+  "packageSHA256": {
+    "native-desktop/client.mjs": "58ca42359998f65db485c0e1b07fdc2bec4c943832c7997ca69306b33d039606",
+    "native-desktop/server.mjs": "867a5cd1bc8e760e15254d942743144a2800c12a1d23ad2bbd814e7f4f9b42f2",
+    "native-desktop/DesktopPet.exe": "b12ed33bea029c7e363afa65c9f94810c829cb6aeddd27821cad5fa77f889980",
+    "package.json": "e777c9a638f73fc310e60d86c4a1ca4cec39e159afe6de3ae56f7db518d71f4a"
   },
   "distribution": {
-    "originalBaseVersion": "0.4.3",
-    "baseSha256": "e949d369a89da2bf6ce01c2eabef4b8a3a95ced38db5ab625ea90c2bb0549c81",
-    "fullArchiveSha256": "338e3062e7d190a659e465b537e59ad5661e97bd24193cbf22e8cb5dd9f8f318",
-    "updateSha256": "ac9b28e932d66349cf5846d10d4a2371e20b219122d2d361ac7c93a04b75abfb",
-    "installerSha256": "237a4c493a05797cecc490e65c78f5ab261b116baeb733d113b9d36d8cfd649f",
-    "verifiedPayloadFiles": 381
-  },
-  "scenes": {
-    "bedroom": {
-      "rooms": 15,
-      "wearableAppearances": 14,
-      "lightingModes": 2,
-      "actualRenderedCombinations": 420,
-      "bySeatedView": {
-        "joint": 56,
-        "quarter": 224,
-        "side": 140
-      },
-      "sameCameraComparison": "docs/images/bedroom-seating-comparison-065.jpg"
-    },
-    "office": {
-      "scenes": 9,
-      "seatsPerScene": 9,
-      "wearableAppearances": 14,
-      "actualRenderedCombinations": 1134,
-      "pageErrors": 0
-    },
-    "standing": {
-      "wearableAppearances": 14,
-      "idleExposuresPerAppearance": 24,
-      "independentGestures": 28,
-      "gestureExposures": 224,
-      "postDropHeadDirectionsPerAppearance": 25,
-      "postDropEyeDirectionsPerAppearance": 25,
-      "verifiedPackagedNativeWindows": 14
-    },
-    "priorMotionEvidence": {
-      "version": "0.6.4",
-      "drag": {
-        "wearableAppearances": 14,
-        "actualPointerCombinations": 56,
-        "targets": [
-          "Windows native pet",
-          "classic office",
-          "themed office",
-          "bedroom"
-        ],
-        "motionCapture": "docs/images/drag-motion-064.gif"
-      },
-      "walk": {
-        "wearableAppearances": 14,
-        "directionsPerAppearance": 4,
-        "directionAtlases": 56,
-        "drawnKeyframes": 224,
-        "lastThreeAppearances": {
-          "directions": 12,
-          "newFrames": 48,
-          "bedroomBeforeFrames": 48,
-          "bedroomAfterFrames": 48,
-          "nativeWindowsFrames": 48,
-          "shoeBaselineY": 258,
-          "visibleHeightRange": [
-            242,
-            246
-          ]
-        },
-        "comparison": "docs/images/walk-last-three-064.gif"
-      }
-    }
+    "format": "self-contained ZIP volumes",
+    "priorReleaseRequired": false
   }
 }

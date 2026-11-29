@@ -21,7 +21,6 @@ import numpy as np
 from PIL import Image
 
 from standing_motion import make_idle
-from original_pose_motion import CostumeMotion, ORIGINAL_COSTUMES, registered_cel
 
 ROOT = Path(__file__).resolve().parents[1]
 OFFICE = ROOT.parents[1] / 'overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d'
@@ -368,23 +367,23 @@ def frame_sequences(neutral, caught, held, crouch, eyes, idle):
 
 
 def make_actor(key, entry, path):
-    if key in ORIGINAL_COSTUMES:
-        # The official catalog cel is already registered to 384x336.
-        base=registered_cel(ROOT/'public',STANDING_MARKS[key],SOURCE/'standing'/(key+'.png'))
-        neutral=premult(np.array(base))
-        return CostumeMotion(key,neutral,STANDING_MARKS[key]).poses()
-    neutral, eyes=neutral_stance(key)
-    paintings=choose_cells(path)
-    regs=[register(paintings[i], entry['eyes'][i], eyes, i==2) for i in range(3)]
-    caught, held, crouch=[r.apply(paintings[i]) for i,r in enumerate(regs)]
-    parts=held_layers(entry,regs[1],held,eyes)
-    layered=ArticulatedDrawing(held, parts, protect_face(eyes))
-    standing=standing_layers(neutral,key,eyes)
     marks=STANDING_MARKS[key]
-    idle,eye_frames,durations=make_idle(key,neutral,eyes,marks['hands'],marks['mouth'],[0,1])
+    neutral,eyes=neutral_stance(key)
     _,ground_x=np.where(neutral[SOLE-3:SOLE+1,:,3]>.55)
     foot_x=int(np.median(ground_x))
-    return frame_sequences(standing,caught,layered,crouch,eyes,idle),eye_frames,durations,foot_x
+    # Top row: pickup and suspension. Bottom row: landing and the separate
+    # workstation reference, which is not used by the drag atlas.
+    paintings=choose_cells(path)
+    # The lift and crouch have their own painted head angle and registration.
+    action_eyes=marks.get('actionEyes',eyes)
+    regs=[register(paintings[i], entry['eyes'][i], action_eyes, i==2) for i in range(3)]
+    caught, held, crouch=[r.apply(paintings[i]) for i,r in enumerate(regs)]
+    parts=held_layers(entry,regs[1],held,action_eyes)
+    layered=ArticulatedDrawing(held, parts, protect_face(action_eyes))
+    standing=standing_layers(neutral,key,eyes)
+    idle,eye_frames,durations=make_idle(key,neutral,eyes,marks['hands'],marks['mouth'],[0,1])
+    frames=frame_sequences(standing,caught,layered,crouch,action_eyes,idle)
+    return frames,eye_frames,durations,foot_x
 
 
 def export_png(frames):
@@ -408,14 +407,13 @@ def main():
     selection.add_argument('--register', choices=STANDING_MARKS, nargs='+', help='Rebuild selected registered costumes')
     args=parser.parse_args()
     targets=[args.only] if args.only else args.register or sorted(STANDING_MARKS)
-    painted=set(targets)-ORIGINAL_COSTUMES
-    entries=json.loads((SOURCE/'landmarks.json').read_text(encoding='utf-8-sig')) if painted else {}
-    if not painted.issubset(entries):
+    entries=json.loads((SOURCE/'landmarks.json').read_text(encoding='utf-8-sig'))
+    if not set(targets).issubset(entries):
         raise ValueError('Missing registration for a painted costume')
     if args.only:
         if args.output is None:
             parser.error('--only requires --output')
-        frames,_,_,_=make_actor(args.only,entries.get(args.only),SOURCE/(args.only+'.png'))
+        frames,_,_,_=make_actor(args.only,entries[args.only],SOURCE/(args.only+'.png'))
         save_atomic(args.output,export_png(frames))
         return
     art_manifest=[]
@@ -423,7 +421,7 @@ def main():
     metadata=json.loads(index_path.read_text(encoding='utf8')) if args.register else {}
     for key in targets:
         path=SOURCE/(key+'.png')
-        frames,eye_frames,durations,foot_x=make_actor(key,entries.get(key),path)
+        frames,eye_frames,durations,foot_x=make_actor(key,entries[key],path)
         data=export_png(frames)
         digest=sha256(data).hexdigest()
         rel=(ART/(key+'.'+digest[:12]+'.png')).as_posix()

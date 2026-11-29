@@ -3,7 +3,9 @@ import { drawActorLook, getActorLookAtlas, type ActorLookAtlas } from './office2
 import { usePostDropLook } from './usePostDropLook.ts'
 import { getActorGestureAtlas } from './office2d/actorGestureAtlas.ts'
 import { LANDING_MS, landingStartForRelease, motionPhase, sampleGripLag, type ActorMotion } from './office2d/actorMotion.ts'
-import { getActorPoseAtlas } from './office2d/actorPoseAtlas.ts'
+import { nextPickupVariant, pickupAtlasFrame, type PickupVariant } from './office2d/pickupVariants.ts'
+import { drawPickupLayers, samplePickupDynamics, visiblePickupAngles, type PickupDynamics } from './office2d/pickupDynamics.ts'
+import { getActorPoseAtlas, getActorPickupAtlas, getActorPickupLayers, type ActorPickupLayers } from './office2d/actorPoseAtlas.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { OfficeScenePreview } from './OfficeScenePreview.tsx'
 import { seatMatte, seatedBodyLayer } from './office2d/sceneChairMatte.ts'
@@ -46,7 +48,7 @@ type Slot = { id: string; seat: Point; keyboard?: Point; facing?:string; approac
 type Binding = { anatomicalSourcePixels?: { hand: Point }; employeeId: string; skinId: string; stationId: string; browserSrc: string; sourceSha256: string; frameSize: Point; frameCount: number; frameOrder: readonly number[]; frameDurationsMs: readonly number[]; restFrame: number; origin: Point; uniformScale: number; visualReviewed: boolean; integratedChair?: IndependentIntegratedChair; sourceForegroundPolygons?: readonly (readonly Point[])[]; sourceForegroundOccluderPolygons?: readonly (readonly Point[])[]; sourceForegroundSemantics?: { coordinateSpace: string; sourceSHA256: string; kind: string }; actorFurnitureOwnership?: { actor: string; sourceHasChair: boolean } }
 type Space = { layout: { kind: 'office'; theme: string; size: Point; stations: readonly Slot[]; renderBindings: readonly Binding[]; navigation: { entry: Point; floorGraph?: unknown }; sceneOccluders?: readonly IndependentSceneOccluder[] }; phases: Record<string, { src: string; sha256: string; authoredPhase?: string }> }
 type WalkPaint = { atlas: NonNullable<ReturnType<typeof getWalkAtlas>>; bitmap: ImageBitmap; rect: ReturnType<typeof sampleWalkAtlas>['rect'] }
-type Paint = { gesture?: string; desk?: OfficeDeskDrawing; still?: boolean; motion?: ActorMotion; bodyHeight?: number; gait?: WalkPaint | undefined; employee: OfficeSceneEmployee; image: ImageBitmap; bodyLayer?: HTMLCanvasElement | undefined; frame: number; sourceOrigin: Point; size: Point; origin: Point; scale: number; station: Slot | undefined; depthY: number; roaming: boolean; manual: boolean; chair?: IndependentIntegratedChair | undefined; animated?: boolean; arrivalKey?: string; arrivalPaint?: 'binding' | 'floor' | 'report-finished'; sourceForegroundPolygons?: readonly (readonly Point[])[] | undefined; sourceForegroundOccluderPolygons?: readonly (readonly Point[])[] | undefined; maskOrigin?: Point; foot?: Point; reportNote?: readonly [x: number, y: number, height: number]; reportComplete?: boolean }
+type Paint = { pickup?: { atlas:ActorPickupLayers; image:ImageBitmap; variant:PickupVariant; angles:readonly number[] }; variant?:PickupVariant | undefined; gesture?: string; desk?: OfficeDeskDrawing; still?: boolean; motion?: ActorMotion; bodyHeight?: number; gait?: WalkPaint | undefined; employee: OfficeSceneEmployee; image: ImageBitmap; bodyLayer?: HTMLCanvasElement | undefined; frame: number; sourceOrigin: Point; size: Point; origin: Point; scale: number; station: Slot | undefined; depthY: number; roaming: boolean; manual: boolean; chair?: IndependentIntegratedChair | undefined; animated?: boolean; arrivalKey?: string; arrivalPaint?: 'binding' | 'floor' | 'report-finished'; sourceForegroundPolygons?: readonly (readonly Point[])[] | undefined; sourceForegroundOccluderPolygons?: readonly (readonly Point[])[] | undefined; maskOrigin?: Point; foot?: Point; reportNote?: readonly [x: number, y: number, height: number]; reportComplete?: boolean }
 
 export function independentPointInPolygon(point: Point, polygon: readonly Point[]): boolean {
   let inside = false
@@ -244,7 +246,7 @@ function IndependentOfficeSceneContent(props: OfficeSceneSurfaceProps & {retry()
     walkingImages.current.clear()
     lookComposite.current=null
   }, [space?.layout.theme])
-  const landed = useRef(new Map<string,{start:number; pose:number|undefined}>())
+  const landed = useRef(new Map<string,{start:number; pose:number|undefined; variant:PickupVariant|undefined; angles:readonly number[]|undefined}>())
   const gestureSequences=useRef(new Map<string,IdleGestureSequence>())
   const idleStarted = useRef(new Map<string,number>())
   const clock = useRef(0)
@@ -257,7 +259,7 @@ function IndependentOfficeSceneContent(props: OfficeSceneSurfaceProps & {retry()
   const [manual, setManual] = useState<Record<string, OfficeManualAction>>({})
   const manualRevision = useRef(0)
   const manualRef = useRef(manual); manualRef.current = manual
-  const gesture = useRef<{ id: string; pointerId: number; start: Point; origin: Point; startClient: Point; liftedAt?: number; lag?: ReturnType<typeof sampleGripLag>; pose?:number; pressedAt: number; latest: Point; moved: boolean; dragging: boolean; cancelled: boolean; arrivalKey: string; arrivalBefore: IndependentArrivalState | undefined } | null>(null)
+  const gesture = useRef<{ id: string; pointerId: number; start: Point; origin: Point; startClient: Point; liftedAt?: number; lag?: ReturnType<typeof sampleGripLag>; variant?:PickupVariant | undefined; dynamics?:PickupDynamics; angles?:readonly number[] | undefined; pose?:number; pressedAt: number; latest: Point; moved: boolean; dragging: boolean; cancelled: boolean; arrivalKey: string; arrivalBefore: IndependentArrivalState | undefined } | null>(null)
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pendingTap = useRef<OfficeActorPortraitTap | null>(null)
   const clearHold = () => { if (holdTimer.current !== null) clearTimeout(holdTimer.current); holdTimer.current = null }
@@ -648,11 +650,25 @@ function IndependentOfficeSceneContent(props: OfficeSceneSurfaceProps & {retry()
         const sequence=gestureSequenceFor(gestureSequences.current,idleKey)
         const exposure=headFrame!==undefined ? {frame:headFrame,gesture:undefined} : sequence.sample(motion,elapsed,motionPhase(row.employee.id),hold?.lag,
           !active || !!current.reduceMotion,atlas.idleDurationsMs,extraBitmap ? extras?.actions : undefined,landing?.pose)
-        const art=headFrame!==undefined && lookArt ? lookArt : exposure.gesture && extras ? extras : atlas
+        const variant=hold?.variant ?? landing?.variant
+        const alternateFrame=motion!=='idle' ? pickupAtlasFrame(variant,exposure.frame) : undefined
+        const skin=current.employeeSkins?.[row.employee.id]
+        const alternate=alternateFrame!==undefined ? getActorPickupAtlas(row.employee.id,skin) : undefined
+        const alternateBitmap=alternate && floorBitmap(alternate)
+        if (variant!==undefined && motion!=='idle') {
+          row.variant=variant
+          if (hold && active && !current.reduceMotion) hold.dynamics=samplePickupDynamics(hold.dynamics,...row.foot,clock.current,row.bodyHeight)
+          const angles=active && !current.reduceMotion && visiblePickupAngles(motion,elapsed,hold?.dynamics,landing?.angles)
+          if(hold) hold.angles=angles || undefined
+          const layers=angles && getActorPickupLayers(row.employee.id,skin)
+          const image=layers && floorBitmap(layers)
+          if (angles && layers && image) row.pickup={atlas:layers,image,variant,angles}
+        }
+        const art=alternateBitmap && alternate ? alternate : headFrame!==undefined && lookArt ? lookArt : exposure.gesture && extras ? extras : atlas
         if(hold) hold.pose=exposure.frame
         if(exposure.gesture)row.gesture=exposure.gesture
-        row.frame = exposure.frame
-        row.image = headFrame!==undefined && headBitmap ? headBitmap : exposure.gesture && extraBitmap ? extraBitmap : bitmap
+        row.frame = alternateBitmap && alternateFrame!==undefined ? alternateFrame : exposure.frame
+        row.image = alternateBitmap || (headFrame!==undefined && headBitmap ? headBitmap : exposure.gesture && extraBitmap ? extraBitmap : bitmap)
         row.gait = undefined
         row.scale = row.bodyHeight / art.figureHeight
         row.size = [art.cell[0], art.cell[1]]
@@ -685,7 +701,10 @@ function IndependentOfficeSceneContent(props: OfficeSceneSurfaceProps & {retry()
             context.imageSmoothingEnabled = true
             context.imageSmoothingQuality = 'high'
             const patch=looks.get(row.employee.id)
-            if(patch?.bitmap && patch.eyes!==row.frame){
+            if(row.pickup) {
+              const {atlas,image,variant,angles}=row.pickup
+              drawPickupLayers(context,image,atlas,variant,angles,...row.origin,row.scale)
+            }else if(patch?.bitmap && patch.eyes!==row.frame){
               const layer=lookComposite.current??(lookComposite.current={canvas:document.createElement('canvas'),src:'',head:-1,eye:-1})
               const [w,h]=patch.art.cell
               if(layer.src!==patch.art.src || layer.head!==row.frame || layer.eye!==patch.eyes){
@@ -808,7 +827,7 @@ function IndependentOfficeSceneContent(props: OfficeSceneSurfaceProps & {retry()
       lastCompletePaint.current = composition
       if(canvas.current) canvas.current.dataset.officeActors = JSON.stringify(painted.current.map(row=>{
         const actor=row.arrivalKey?arrivals.current.get(row.arrivalKey):undefined
-        return {id:row.employee.id,mode:actor?.mode??(row.roaming?'floor':'seated'),position:actor?.position??row.origin,direction:actor?.direction,frame:row.frame,motion:row.motion,idleGesture:row.gesture,lookEyes:looks.get(row.employee.id)?.eyes,moving:row.roaming&&!!row.animated,station:row.station?.id,activity:row.station && row.employee.ambientDesk ? 'desk-practice' : row.employee.sceneActivity,source:row.image.width,deskView:row.desk?.facing,deskSource:row.desk?.src}
+        return {id:row.employee.id,mode:actor?.mode??(row.roaming?'floor':'seated'),position:actor?.position??row.origin,direction:actor?.direction,frame:row.frame,motion:row.motion,pickupVariant:row.variant,pickupLayered:!!row.pickup,idleGesture:row.gesture,lookEyes:looks.get(row.employee.id)?.eyes,moving:row.roaming&&!!row.animated,station:row.station?.id,activity:row.station && row.employee.ambientDesk ? 'desk-practice' : row.employee.sceneActivity,source:row.image.width,deskView:row.desk?.facing,deskSource:row.desk?.src}
       }))
       paintedSceneOccluders.current = occluders
       // No arrival event is inferred from a timer or a selected binding: confirm its actual complete paint.
@@ -926,6 +945,7 @@ function IndependentOfficeSceneContent(props: OfficeSceneSurfaceProps & {retry()
       if (Math.hypot(event.clientX - value.startClient[0], event.clientY - value.startClient[1]) <= 8) return
       clearHold(); pendingTap.current = null
       if (props.employeeDestination !== 'contact') { value.cancelled = true; return }
+      value.variant=nextPickupVariant(value.id,live.current.employeeSkins?.[value.id])
       value.liftedAt=clock.current
       value.dragging = true
       look.cancel(value.id)
@@ -957,7 +977,9 @@ function IndependentOfficeSceneContent(props: OfficeSceneSurfaceProps & {retry()
         const point = pointFor(event), employee = hit(point, props.employeeDestination === 'workbench' || props.employeeDestination === 'contact')
         if (!employee) return
         const pose = getActorPoseAtlas(employee.id,props.employeeSkins?.[employee.id])
-        if (pose) floorBitmap(pose)
+        const skin=props.employeeSkins?.[employee.id]
+        for(const sheet of [pose,getActorPickupAtlas(employee.id,skin),!props.reduceMotion && getActorPickupLayers(employee.id,skin)])
+          if(sheet) floorBitmap(sheet)
         const lookArt=!props.reduceMotion && getActorLookAtlas(employee.id,props.employeeSkins?.[employee.id])
         if(lookArt){floorBitmap(lookArt);floorBitmap({src:lookArt.eyesSrc,sha256:lookArt.eyesSha256})}
         dragRevision.current++
@@ -983,7 +1005,12 @@ function IndependentOfficeSceneContent(props: OfficeSceneSurfaceProps & {retry()
             if (!captureTarget?.isConnected) { value.cancelled = true; return }
             try { captureTarget.setPointerCapture(value.pointerId) }
             catch { value.cancelled = true; return }
-            value.liftedAt=clock.current; value.dragging = true; look.cancel(value.id);pendingTap.current = null; requestPaint.current()
+            value.variant=nextPickupVariant(value.id,live.current.employeeSkins?.[value.id])
+            value.liftedAt=clock.current
+            value.dragging=true
+            look.cancel(value.id)
+            pendingTap.current=null
+            requestPaint.current()
           }, 500)
         }
       }}
@@ -1017,7 +1044,7 @@ function IndependentOfficeSceneContent(props: OfficeSceneSurfaceProps & {retry()
               arrivals.current.set(value.arrivalKey,{...interruptIndependentTaskArrival(prior,approach.point),bodyCoreHeightPx:approach.bodyCoreHeightPx})
               ambientStates.current.set(value.arrivalKey,{...initialIndependentAmbient(value.id,clock.current),nextAt:clock.current})
             }
-            landed.current.set(value.arrivalKey,{start:landingStartForRelease(clock.current,value.liftedAt),pose:value.pose})
+            landed.current.set(value.arrivalKey,{start:landingStartForRelease(clock.current,value.liftedAt),pose:value.pose,variant:value.variant,angles:value.angles})
             const revision=dragRevision.current
             void seatFeedback.bind(value.id,station.id as OfficeWorkstationId).then(ok=>{
               if(!ok && prior && revision===dragRevision.current && arrivals.current.get(value.arrivalKey)?.lastCommandId===prior.lastCommandId){
@@ -1043,7 +1070,7 @@ function IndependentOfficeSceneContent(props: OfficeSceneSurfaceProps & {retry()
                 relocated.mode='approaching'; relocated.command=prior.command
                 relocated.route=independentFloorRoute(graph,position,graph.targets[prior.command.workstationId]!.approachNode)
               }
-              landed.current.set(value.arrivalKey,{start:landingStartForRelease(clock.current,value.liftedAt),pose:value.pose})
+              landed.current.set(value.arrivalKey,{start:landingStartForRelease(clock.current,value.liftedAt),pose:value.pose,variant:value.variant,angles:value.angles})
               if(!props.reduceMotion && relocated.mode!=='approaching' && event.pointerType==='mouse'){
                 const remaining=LANDING_MS+landingStartForRelease(clock.current,value.liftedAt)-clock.current
                 look.begin(value.id,event.clientX,event.clientY,performance.now()+remaining)

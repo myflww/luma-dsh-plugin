@@ -190,7 +190,7 @@ export const BEDROOM_SLEEP = {
     ]
   },
   "longmama": {
-    "url": "/luma-office/luma-plugin-art/bedroom-longmama-sleep.2dfd5ccbc480.png",
+    "url": "/luma-office/luma-plugin-art/bedroom-longmama-sleep.4dbefb2aac22.png",
     "head": [
       0.766,
       0.265

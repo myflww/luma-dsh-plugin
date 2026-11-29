@@ -1,12 +1,10 @@
 # 工作室版 · 从窗口操作到交付
 
-工作室适合多位伙伴协作、跨工作记住偏好，或让成员操作具体应用窗口。0.6.1 将工作室、办公室和桌宠整合在同一插件中。[下载 Windows 正式版](https://github.com/myflww/luma-dsh-plugin/releases/tag/v0.6.5)
+工作室适合多位伙伴协作、跨工作记住偏好，或让成员操作具体应用窗口。0.6.1 将工作室、办公室和桌宠整合在同一插件中。[下载 Windows 正式版](https://github.com/myflww/luma-dsh-plugin/releases/latest)
 
 ## Windows 安装
 
-在 Windows 上先打开一次 DeepSeek Harness Desktop。下载工作室发行页的 **Luma-DSH-Studio…zip**，解压整个文件夹，双击 **Install-Studio.cmd**。安装器优先复用已有基础资源，首次安装会从公开发行页获取约 1.87 GB 的基础分卷，逐项校验后注册。重启 DSH，在侧栏打开「Luma 办公室」。
-
-使用自定义宿主路径时，可运行 `Install-Studio.ps1 -DshCli "D:\Apps\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd"`。离线安装可用 `-Base` 指向完整的 0.5.4 插件目录或官方 0.4.3 基础 ZIP。只想还原文件可添加 `-PrepareOnly`，然后在 DSH 的插件页选择生成的目录。保留该目录，DSH 会从这里加载插件。
+工作室随正式 Windows 插件安装。在线安装、离线资源分卷与档案注册步骤见[使用手册](guide.md#安装与升级)。
 
 ## 跑一项四人任务
 
@@ -33,4 +31,4 @@
 
 ## 源码与许可
 
-标签内的 `developer/` 包含本次工作室版对应的源码和构建入口。桌宠版 0.6.0 继续独立提供。两版均适用个人非商业、禁止换皮条款，第三方组件遵循各自许可。[工作室源码](https://github.com/myflww/luma-dsh-plugin/tree/v0.6.1/developer) · [桌宠版](https://github.com/myflww/luma-dsh-plugin/releases/tag/v0.6.0) · [使用许可](../LICENSE.md)
+对应源码位于当前发行标签的 developer 目录。[开发者构建说明](../developer/README.md)

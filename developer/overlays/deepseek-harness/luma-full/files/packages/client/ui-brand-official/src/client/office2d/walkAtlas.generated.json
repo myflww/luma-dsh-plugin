@@ -192,37 +192,13 @@
     ]
   },
   "employee.longmama.walk.right.v1": {
-    "src": "/luma-office/luma-plugin-art/gait-4edcaa1248f6.5c9b0991aedb.png",
-    "sha256": "5c9b0991aedb32856b47a003ec5b55463eaddd5fe6902bcae810b5679d2cae42",
+    "src": "/luma-office/luma-plugin-art/gait-4edcaa1248f6.6e686e5610e8.png",
+    "sha256": "6e686e5610e8fcc2f21cefc2c874574233af5820fc5ba63f96ab5264d082e5ce",
     "bounds": [
-      169.9754,
+      173.0,
       438.8852,
-      252.0492,
+      246.0,
       274.2295
-    ],
-    "cell": [
-      250,
-      272
-    ],
-    "figureHeight": 244,
-    "sole": 258,
-    "columns": 4,
-    "count": 4,
-    "frameDurationsMs": [
-      275.94,
-      235.06,
-      275.94000000000005,
-      235.05999999999995
-    ]
-  },
-  "employee.longmama.walk.left.v1": {
-    "src": "/luma-office/luma-plugin-art/gait-4c5a8bc8484f.0457e4cc2216.png",
-    "sha256": "0457e4cc2216a9b572e1dd2598ec27eeb953438da5740823c07c4469f6f30691",
-    "bounds": [
-      204.0,
-      504.4426,
-      184.0,
-      205.1148
     ],
     "cell": [
       244,
@@ -231,61 +207,109 @@
     "figureHeight": 244,
     "sole": 258,
     "columns": 4,
-    "count": 4,
+    "count": 12,
     "frameDurationsMs": [
-      275.94,
-      235.06,
-      275.94000000000005,
-      235.05999999999995
-    ]
+      128,
+      106,
+      77,
+      68,
+      64,
+      68,
+      128,
+      106,
+      77,
+      68,
+      64,
+      68
+    ],
+    "sourceSha256": "4edcaa1248f6f5f592be89d27d7c6bfa9bb79a9002c1c8099e37a60856d7d806"
+  },
+  "employee.longmama.walk.left.v1": {
+    "src": "/luma-office/luma-plugin-art/gait-4c5a8bc8484f.f6444c428392.png",
+    "sha256": "f6444c428392397191ff4d53eb65ab910c92441bb356b00930ad9a1a78ae19f8",
+    "bounds": [
+      191.1803,
+      504.4426,
+      209.6393,
+      205.1148
+    ],
+    "cell": [
+      278,
+      272
+    ],
+    "figureHeight": 244,
+    "sole": 258,
+    "columns": 4,
+    "count": 12,
+    "frameDurationsMs": [
+      128,
+      106,
+      77,
+      68,
+      64,
+      68,
+      128,
+      106,
+      77,
+      68,
+      64,
+      68
+    ],
+    "sourceSha256": "4c5a8bc8484fa10ce7a9e84e5ef18297dcbec4eb618a174acf0706dbe9a722ee"
   },
   "employee.longmama.walk.up.v1": {
-    "src": "/luma-office/luma-plugin-art/gait-a30c6aeac5eb.9dd86f8682b7.png",
-    "sha256": "9dd86f8682b71638b65ad65f38cc01f6e62fa7da43668ba228dd2bd30bfa2d55",
+    "src": "/luma-office/luma-plugin-art/gait-a30c6aeac5eb.f635b56f4009.png",
+    "sha256": "f635b56f40095f3eb637ee3b7e261b83f10ac748578a288cd6c41c124b1f1831",
     "bounds": [
-      159.9795,
+      177.1352,
       382.8443,
-      272.041,
+      237.7295,
       333.3115
     ],
     "cell": [
-      222,
+      194,
       272
     ],
     "figureHeight": 244,
     "sole": 258,
-    "columns": 4,
-    "count": 4,
+    "columns": 3,
+    "count": 6,
     "frameDurationsMs": [
-      202.5,
-      172.5,
-      202.5,
-      172.5
-    ]
+      155,
+      135,
+      90,
+      125,
+      95,
+      150
+    ],
+    "sourceSha256": "a30c6aeac5eb51ab4db4cbb603c321a7ddb7ee040cacd057680b20b22da25150"
   },
   "employee.longmama.walk.down.v1": {
-    "src": "/luma-office/luma-plugin-art/gait-4fe0b5ba060d.9a7a8b029c65.png",
-    "sha256": "9a7a8b029c6542e213aa97cf3d05335d11225ebe1ec82c2e420902dc155f55d7",
+    "src": "/luma-office/luma-plugin-art/gait-4fe0b5ba060d.556ba505a444.png",
+    "sha256": "556ba505a444b7ece49a1d749b3651cdd7d570115ad2109f71854a874f3e0ed6",
     "bounds": [
-      115.1475,
+      71.5492,
       282.3934,
-      361.7049,
+      448.9016,
       439.2131
     ],
     "cell": [
-      224,
+      278,
       272
     ],
     "figureHeight": 244,
     "sole": 258,
-    "columns": 4,
-    "count": 4,
+    "columns": 3,
+    "count": 6,
     "frameDurationsMs": [
-      202.5,
-      172.5,
-      202.5,
-      172.5
-    ]
+      150,
+      90,
+      155,
+      125,
+      90,
+      140
+    ],
+    "sourceSha256": "4fe0b5ba060ddad422b2d08ff42b6cdbdb9f40f663109c606f851ded8445ef39"
   },
   "employee.longmama.skin.v1.walk.left": {
     "src": "/luma-office/luma-plugin-art/gait-c5e2842f295d.abe5ecfd238e.png",
@@ -1152,17 +1176,62 @@
     ]
   },
   "employee.lu-mi.walk.right.v3": {
-    "src": "/luma-office/luma-plugin-art/gait-c626e4e953e1.927f2bbe4020.png",
-    "sha256": "927f2bbe40208b2bc330541c8556a063e1ff230f25fb159a5357d21d07fedfc5",
-    "sourceSha256": "c626e4e953e1b66249315533282d68ba8ca077e1da82c811ad427da6ef19a0b9",
+    "src": "/luma-office/luma-plugin-art/gait-c626e4e953e1.75e9553b3116.png",
+    "sha256": "75e9553b31162be9be51c894ba853088b2174fdac7e27d5e5ef72fa75cbe26b0",
     "bounds": [
-      -7.2787,
+      82.4918,
       73.0328,
-      606.5574,
+      427.0164,
       659.9344
     ],
     "cell": [
-      250,
+      176,
+      272
+    ],
+    "figureHeight": 244,
+    "sole": 258,
+    "columns": 7,
+    "count": 24,
+    "frameDurationsMs": [
+      64.0,
+      64.0,
+      53.0,
+      53.0,
+      38.5,
+      38.5,
+      34.0,
+      34.0,
+      32.0,
+      32.0,
+      34.0,
+      34.0,
+      64.0,
+      64.0,
+      53.0,
+      53.0,
+      38.5,
+      38.5,
+      34.0,
+      34.0,
+      32.0,
+      32.0,
+      34.0,
+      34.0
+    ],
+    "sourceSha256": "c626e4e953e1b66249315533282d68ba8ca077e1da82c811ad427da6ef19a0b9",
+    "keyDrawingSha256": "4117c79982112a3fade0d963b39a23057c4bf1758c04c467a2d6cf9cd036f1fa"
+  },
+  "employee.lu-mi.walk.left.v4-low-front-f4": {
+    "src": "/luma-office/luma-plugin-art/gait-da3e6f0e4169.3e914be8c68e.png",
+    "sha256": "3e914be8c68ee779dab62fd049557cb608a4e5b03e9500e8fa78278abe641ae2",
+    "bounds": [
+      56.7459,
+      87.8361,
+      478.5082,
+      644.3279
+    ],
+    "cell": [
+      202,
       272
     ],
     "figureHeight": 244,
@@ -1194,70 +1263,26 @@
       32.0,
       34.0,
       34.0
-    ]
-  },
-  "employee.lu-mi.walk.left.v4-low-front-f4": {
-    "src": "/luma-office/luma-plugin-art/gait-da3e6f0e4169.70f04ff97a15.png",
-    "sha256": "70f04ff97a15dea7a16983f0698ed1d6d9b290d263cb19e11c79be130718d83a",
+    ],
     "sourceSha256": "da3e6f0e41694e8687ff1b74a9bd5353dec690783e053e9dda3f741eb265cb2c",
+    "keyDrawingSha256": "4117c79982112a3fade0d963b39a23057c4bf1758c04c467a2d6cf9cd036f1fa"
+  },
+  "employee.lu-mi.walk.up.v1": {
+    "src": "/luma-office/luma-plugin-art/gait-dee8ac599679.0b868f1e3bd7.png",
+    "sha256": "0b868f1e3bd75242d835b23bd5fbf07bed5be72a955ea800810d6bbfb6b9a961",
     "bounds": [
-      -52.2213,
-      87.8361,
-      696.4426,
-      644.3279
+      64.1148,
+      -13.5902,
+      463.7705,
+      769.1803
     ],
     "cell": [
-      294,
+      164,
       272
     ],
     "figureHeight": 244,
     "sole": 258,
     "columns": 5,
-    "count": 24,
-    "frameDurationsMs": [
-      64.0,
-      64.0,
-      53.0,
-      53.0,
-      38.5,
-      38.5,
-      34.0,
-      34.0,
-      32.0,
-      32.0,
-      34.0,
-      34.0,
-      64.0,
-      64.0,
-      53.0,
-      53.0,
-      38.5,
-      38.5,
-      34.0,
-      34.0,
-      32.0,
-      32.0,
-      34.0,
-      34.0
-    ]
-  },
-  "employee.lu-mi.walk.up.v1": {
-    "src": "/luma-office/luma-plugin-art/gait-dee8ac599679.fb8791437766.png",
-    "sha256": "fb879143776606ee4aa1a8a6adc8bc0c446253dd91df3a92d1b67dbf7ce583a2",
-    "sourceSha256": "dee8ac599679178d5c667c0b12666e81140fe8d1ce07ee6595c68fd3f48ee18a",
-    "bounds": [
-      129.1557,
-      -13.5902,
-      333.6885,
-      769.1803
-    ],
-    "cell": [
-      118,
-      272
-    ],
-    "figureHeight": 244,
-    "sole": 258,
-    "columns": 6,
     "count": 12,
     "frameDurationsMs": [
       77.5,
@@ -1272,20 +1297,21 @@
       47.5,
       75.0,
       75.0
-    ]
+    ],
+    "sourceSha256": "dee8ac599679178d5c667c0b12666e81140fe8d1ce07ee6595c68fd3f48ee18a",
+    "keyDrawingSha256": "4117c79982112a3fade0d963b39a23057c4bf1758c04c467a2d6cf9cd036f1fa"
   },
   "employee.lu-mi.walk.down.v2": {
-    "src": "/luma-office/luma-plugin-art/gait-5cef2e4611ef.c61c658f58c4.png",
-    "sha256": "c61c658f58c41a20da2e86bfbdf76be3ed4d879cdb4ef9cc04ff3b5d57493b2e",
-    "sourceSha256": "5cef2e4611ef263167a83a3c83ca8138704676c0325ac69620a3ab743c6c5ea5",
+    "src": "/luma-office/luma-plugin-art/gait-5cef2e4611ef.bcbd17a474b4.png",
+    "sha256": "bcbd17a474b4abff9142415bb93e591791649124644a03aa84e246ab98f635d8",
     "bounds": [
-      86.7377,
+      58.459,
       -12.5902,
-      418.5246,
+      475.082,
       769.1803
     ],
     "cell": [
-      148,
+      168,
       272
     ],
     "figureHeight": 244,
@@ -1305,65 +1331,21 @@
       45.0,
       70.0,
       70.0
-    ]
+    ],
+    "sourceSha256": "5cef2e4611ef263167a83a3c83ca8138704676c0325ac69620a3ab743c6c5ea5",
+    "keyDrawingSha256": "4117c79982112a3fade0d963b39a23057c4bf1758c04c467a2d6cf9cd036f1fa"
   },
   "employee.lu-mi.skin.v1.walk.left": {
-    "src": "/luma-office/luma-plugin-art/gait-7f6e9d6199c8.c90e538e611e.png",
-    "sha256": "c90e538e611e4bb5c9fc31ae3b6443d6459d6eee47516503e94e7edd7c060e1c",
-    "sourceSha256": "7f6e9d6199c88867de8e80f7bd13fd69457b6e59d9d2f8b4c80151dde2e69905",
+    "src": "/luma-office/luma-plugin-art/gait-7f6e9d6199c8.35226cf5acd7.png",
+    "sha256": "35226cf5acd7c490fe6cc834f35ac6376429cda9f272a687de99915002b16e02",
     "bounds": [
-      -115.0082,
+      -28.3197,
       -8.9262,
-      726.0164,
+      552.6393,
       736.8525
     ],
     "cell": [
-      268,
-      272
-    ],
-    "figureHeight": 244,
-    "sole": 258,
-    "columns": 5,
-    "count": 24,
-    "frameDurationsMs": [
-      95.0,
-      95.0,
-      90.0,
-      90.0,
-      75.0,
-      75.0,
-      95.0,
-      95.0,
-      80.0,
-      80.0,
-      75.0,
-      75.0,
-      90.0,
-      90.0,
-      75.0,
-      75.0,
-      90.0,
-      90.0,
-      80.0,
-      80.0,
-      75.0,
-      75.0,
-      80.0,
-      80.0
-    ]
-  },
-  "employee.lu-mi.skin.v1.walk.right": {
-    "src": "/luma-office/luma-plugin-art/gait-befc44738fec.79bb77d4b573.png",
-    "sha256": "79bb77d4b573a7c232bb1b0a5d51a28cd345ddd8c6f1146dbb2cd80428047f0a",
-    "sourceSha256": "befc44738fecc82d1fad41d04148b53ef44262fbc11f7cdf405b7295979a16ce",
-    "bounds": [
-      41.3525,
-      -8.2951,
-      687.2951,
-      724.5902
-    ],
-    "cell": [
-      258,
+      204,
       272
     ],
     "figureHeight": 244,
@@ -1395,53 +1377,67 @@
       75.0,
       80.0,
       80.0
-    ]
+    ],
+    "sourceSha256": "7f6e9d6199c88867de8e80f7bd13fd69457b6e59d9d2f8b4c80151dde2e69905",
+    "keyDrawingSha256": "f11ef42839154f46f0f67c5ff2a2de96eddbc2d600aded0cfd3989f1648b3adc"
   },
-  "employee.lu-mi.skin.v1.walk.up": {
-    "src": "/luma-office/luma-plugin-art/gait-de9dd32a823b.959e589bb059.png",
-    "sha256": "959e589bb059cc38ce634183d416153ac8abba1272f48a71851a14e7ff390f6d",
-    "sourceSha256": "de9dd32a823b39705e399c44230a2d4f12e3db907202e9496b71bfe99d5b279e",
+  "employee.lu-mi.skin.v1.walk.right": {
+    "src": "/luma-office/luma-plugin-art/gait-befc44738fec.b3e2268d87e4.png",
+    "sha256": "b3e2268d87e40972fa721a8bd8de97a098ccee4b215fc2545f7e3886148a1de0",
     "bounds": [
-      13.3607,
-      -7.7541,
-      593.2787,
-      733.5082
+      137.2541,
+      -8.2951,
+      495.4918,
+      724.5902
     ],
     "cell": [
-      220,
+      186,
       272
     ],
     "figureHeight": 244,
     "sole": 258,
-    "columns": 4,
-    "count": 12,
+    "columns": 6,
+    "count": 24,
     "frameDurationsMs": [
-      185.0,
-      185.0,
-      175.0,
-      175.0,
-      140.0,
-      140.0,
-      185.0,
-      185.0,
-      175.0,
-      175.0,
-      140.0,
-      140.0
-    ]
+      95.0,
+      95.0,
+      90.0,
+      90.0,
+      75.0,
+      75.0,
+      95.0,
+      95.0,
+      80.0,
+      80.0,
+      75.0,
+      75.0,
+      90.0,
+      90.0,
+      75.0,
+      75.0,
+      90.0,
+      90.0,
+      80.0,
+      80.0,
+      75.0,
+      75.0,
+      80.0,
+      80.0
+    ],
+    "sourceSha256": "befc44738fecc82d1fad41d04148b53ef44262fbc11f7cdf405b7295979a16ce",
+    "keyDrawingSha256": "f11ef42839154f46f0f67c5ff2a2de96eddbc2d600aded0cfd3989f1648b3adc"
   },
-  "employee.lu-mi.skin.v1.walk.down": {
-    "src": "/luma-office/luma-plugin-art/gait-70fe69338fae.1db2032bc5e2.png",
-    "sha256": "1db2032bc5e237cff092b5219812a1b11d1081c0ce530a12196342ecf188188a",
-    "sourceSha256": "70fe69338faeba53902e0b69e831c0a2157a178ddcbfc332eb5890225eb75ada",
+  "employee.lu-mi.skin.v1.walk.up": {
+    "src": "/luma-office/luma-plugin-art/gait-de9dd32a823b.f1e0bdc7eb20.png",
+    "sha256": "f1e0bdc7eb20ced74f5d3229ae60fb8b38684d019c1dbec68c046b814d3e322d",
     "bounds": [
-      86.0738,
-      -13.2131,
-      485.8525,
-      742.4262
+      83.4754,
+      -7.7541,
+      453.0492,
+      733.5082
     ],
     "cell": [
-      178,
+      168,
       272
     ],
     "figureHeight": 244,
@@ -1461,6 +1457,42 @@
       175.0,
       140.0,
       140.0
-    ]
+    ],
+    "sourceSha256": "de9dd32a823b39705e399c44230a2d4f12e3db907202e9496b71bfe99d5b279e",
+    "keyDrawingSha256": "f11ef42839154f46f0f67c5ff2a2de96eddbc2d600aded0cfd3989f1648b3adc"
+  },
+  "employee.lu-mi.skin.v1.walk.down": {
+    "src": "/luma-office/luma-plugin-art/gait-70fe69338fae.66961bc15efe.png",
+    "sha256": "66961bc15efeec9f322e350317cf1e6012b17d903f3b3db08f5a2537e473e3f8",
+    "bounds": [
+      96.9918,
+      -13.2131,
+      464.0164,
+      742.4262
+    ],
+    "cell": [
+      170,
+      272
+    ],
+    "figureHeight": 244,
+    "sole": 258,
+    "columns": 5,
+    "count": 12,
+    "frameDurationsMs": [
+      185.0,
+      185.0,
+      175.0,
+      175.0,
+      140.0,
+      140.0,
+      185.0,
+      185.0,
+      175.0,
+      175.0,
+      140.0,
+      140.0
+    ],
+    "sourceSha256": "70fe69338faeba53902e0b69e831c0a2157a178ddcbfc332eb5890225eb75ada",
+    "keyDrawingSha256": "f11ef42839154f46f0f67c5ff2a2de96eddbc2d600aded0cfd3989f1648b3adc"
   }
 }

@@ -84,6 +84,7 @@ export interface ActorRuntime {
   readonly route: OfficeRoute | null
   readonly waypointIndex: number
   readonly targetWorkstationId: OfficeWorkstationId | null
+  readonly pickupVariant?: import('./office2d/pickupVariants.ts').PickupVariant | undefined
   readonly landedAt?: number
   readonly placedUntil?: number
   readonly nextAmbientAt: number

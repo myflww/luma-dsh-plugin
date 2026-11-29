@@ -1,0 +1,68 @@
+{
+  "jingyuniang-base": {
+    "src": "/luma-office/luma-plugin-art/bed-rest/jingyuniang-base.e76e94ac66ab.webp",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "e76e94ac66ab70405b39b78b0326df44aa6556ffb96ca58e1cf9c4bd506803e5"
+  },
+  "jingyuniang-v1": {
+    "src": "/luma-office/luma-plugin-art/bed-rest/jingyuniang-v1.44e789ba345e.webp",
+    "width": 1152,
+    "height": 1664,
+    "sha256": "44e789ba345e3871b434a6d140905b002071df54f0937f97f1ed36964ff63267"
+  },
+  "longmama-base": {
+    "src": "/luma-office/luma-plugin-art/bedroom-longmama-sleep.4dbefb2aac22.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "4dbefb2aac22331873871a2cc018a7a89276c45ab6b264b5655d9f83aa9d63fc"
+  },
+  "longmama-v1": {
+    "src": "/luma-office/luma-plugin-art/bed-rest/longmama-v1.3bd6e0e716e1.webp",
+    "width": 1327,
+    "height": 1440,
+    "sha256": "3bd6e0e716e164dbf5feb61ac7767d7199132bf8a0b949db339d53b5cbdda424"
+  },
+  "claude-base": {
+    "src": "/luma-office/luma-plugin-art/bed-rest/claude-base.dfe1fbfb77c8.webp",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "dfe1fbfb77c8835639418163adbfb4b66b65574c2f09a2716166b2dc7f478de4"
+  },
+  "claude-v1": {
+    "src": "/luma-office/luma-plugin-art/bed-rest/claude-v1.9c54b5cf5af5.webp",
+    "width": 1277,
+    "height": 1497,
+    "sha256": "9c54b5cf5af5c240021cea30abb23216d2ce132cc737e959513a891a8882e58d"
+  },
+  "grok-v1": {
+    "src": "/luma-office/luma-plugin-art/bed-rest/grok-v1.ca2b27d14653.webp",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "ca2b27d146531371fb7a37b8252f9c1b3bda2d0ad996b4211fd7817242950967"
+  },
+  "shan-base": {
+    "src": "/luma-office/luma-plugin-art/bed-rest/shan-base.a4c17d699f97.webp",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "a4c17d699f97d93efb1ce534c075247c5c06e66dfdb8cbd4811e22030d0ae25c"
+  },
+  "shan-v1": {
+    "src": "/luma-office/luma-plugin-art/bed-rest/shan-v1.54dba8e5f397.webp",
+    "width": 1382,
+    "height": 1382,
+    "sha256": "54dba8e5f397b0cd089ffcab91695344cfac2008247c1c3e9f0f288658ac97ea"
+  },
+  "bai-shuangming-base": {
+    "src": "/luma-office/luma-plugin-art/bed-rest/bai-shuangming-base.4893b3ee7fd4.webp",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "4893b3ee7fd463ac5abf552212d765a526f2ced495e51fd82d39af992e092432"
+  },
+  "bai-shuangming-v1": {
+    "src": "/luma-office/luma-plugin-art/bed-rest/bai-shuangming-v1.325116f0d021.webp",
+    "width": 1152,
+    "height": 1664,
+    "sha256": "325116f0d021a27cb9aefaaff8ef5e76cb01b417a3a5f50157833dacdf3458ac"
+  }
+}

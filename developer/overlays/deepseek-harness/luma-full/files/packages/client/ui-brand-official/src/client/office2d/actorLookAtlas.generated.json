@@ -278,31 +278,31 @@
     ],
     "figureHeight": 256,
     "foot": [
-      198,
+      188,
       300
     ],
     "grip": [
       192,
       60
     ],
-    "src": "/luma-office/luma-plugin-art/actor-look/longmama-base.df81ac7ea2be.png",
-    "sha256": "df81ac7ea2befff5928b5c56156610e95bd3dee9198931d6ec9c83bc95f15712",
+    "src": "/luma-office/luma-plugin-art/actor-look/longmama-base.5103a6bb85fc.png",
+    "sha256": "5103a6bb85fc60c4f01ea6211d51cb2f0e7826ca3f38f2000ff139408f700c9f",
     "columns": 5,
     "count": 25,
     "neutralIndex": 12,
-    "eyesSrc": "/luma-office/luma-plugin-art/actor-look/longmama-base-eyes.58f44eafaf4c.png",
-    "eyesSha256": "58f44eafaf4cfa29473ca3edfd41bd1f4aaa79835dfa8aeaeabfeb61db409f0a",
+    "eyesSrc": "/luma-office/luma-plugin-art/actor-look/longmama-base-eyes.148f95025cba.png",
+    "eyesSha256": "148f95025cba30a4cc9144d1080db6c98dfa7afc8044423c81b244e5592aeb5b",
     "eyeCenter": [
-      193.0,
-      119.0
+      191.0,
+      114.5
     ],
     "eyesOrigin": [
       165,
-      111
+      107
     ],
     "eyesCell": [
-      57,
-      18
+      53,
+      17
     ]
   },
   "longmama-v1": {
@@ -346,30 +346,30 @@
     ],
     "figureHeight": 256,
     "foot": [
-      192,
+      196,
       300
     ],
     "grip": [
       192,
       60
     ],
-    "src": "/luma-office/luma-plugin-art/actor-look/lu-mi-base.7e90f91ca260.png",
-    "sha256": "7e90f91ca2604f1cefb70bb81583c142c1331cfbef54cf007bafce1edb610fa2",
+    "src": "/luma-office/luma-plugin-art/actor-look/lu-mi-base.7e4828930d66.png",
+    "sha256": "7e4828930d660ad3aaaa0c28f03bcf0ca4e24de7b9eb83b9e8b72516f8aa9640",
     "columns": 5,
     "count": 25,
     "neutralIndex": 12,
-    "eyesSrc": "/luma-office/luma-plugin-art/actor-look/lu-mi-base-eyes.c454afdba5bc.png",
-    "eyesSha256": "c454afdba5bc083ed2c9b2acc5ab8af297d613671655e833902505e9c1bbd61c",
+    "eyesSrc": "/luma-office/luma-plugin-art/actor-look/lu-mi-base-eyes.d434312f1632.png",
+    "eyesSha256": "d434312f1632d18ca8e7eb3339caac8cf24823ec89496703521f7bb31b74306d",
     "eyeCenter": [
-      195.5,
-      114.0
+      194.0,
+      127.0
     ],
     "eyesOrigin": [
-      169,
-      106
+      166,
+      119
     ],
     "eyesCell": [
-      54,
+      57,
       18
     ]
   },
@@ -380,31 +380,31 @@
     ],
     "figureHeight": 256,
     "foot": [
-      192,
+      190,
       300
     ],
     "grip": [
       192,
       60
     ],
-    "src": "/luma-office/luma-plugin-art/actor-look/lu-mi-v1.f6c35cac4564.png",
-    "sha256": "f6c35cac4564763d19c85de06bd1481994fa70a678941f20e4bdd15cce435867",
+    "src": "/luma-office/luma-plugin-art/actor-look/lu-mi-v1.93d3a99edeec.png",
+    "sha256": "93d3a99edeeca58ee5cd63646ce0f349e8751145d1f93dd87c7b229331e30c27",
     "columns": 5,
     "count": 25,
     "neutralIndex": 12,
-    "eyesSrc": "/luma-office/luma-plugin-art/actor-look/lu-mi-v1-eyes.fa664fc06997.png",
-    "eyesSha256": "fa664fc06997ab40ee5c1565eb571a420f2bc2ddc971c465cbbb27aea4974eea",
+    "eyesSrc": "/luma-office/luma-plugin-art/actor-look/lu-mi-v1-eyes.74014881569d.png",
+    "eyesSha256": "74014881569d9c68c69a79d108a5c6df34f154537426bd4f57731a083021c927",
     "eyeCenter": [
-      194.5,
-      114.5
+      196.0,
+      122.0
     ],
     "eyesOrigin": [
       168,
-      106
+      114
     ],
     "eyesCell": [
-      54,
-      19
+      57,
+      18
     ]
   },
   "shan-base": {

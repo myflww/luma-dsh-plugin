@@ -144,8 +144,6 @@
     ]
   },
   "longmama-base": {
-    "src": "/luma-office/luma-plugin-art/office-reception/longmama-base.6e41b21cad02.webp",
-    "sha256": "6e41b21cad029417ee3b80f23fffa45ce07c110d747101130c59189d209d888d",
     "cell": [
       480,
       480
@@ -159,7 +157,9 @@
     "palms": [
       240.0,
       255.64
-    ]
+    ],
+    "src": "/luma-office/luma-plugin-art/office-reception/longmama-base.dd0bcd0e913d.webp",
+    "sha256": "dd0bcd0e913dd97bab8e5399eec62b6b4690c17b6b472fd6b9bec64ae36e02b8"
   },
   "longmama-v1": {
     "src": "/luma-office/luma-plugin-art/office-reception/longmama-v1.6028ba527005.webp",

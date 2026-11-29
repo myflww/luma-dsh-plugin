@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import lumiSleep from '../src/client/bedroomSleep.generated.json'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -233,8 +235,8 @@ it('keeps both Lu Mi sleepers in their catalog costume on the actual night bed',
   for(const [key,skinId] of [['lu-mi-base',undefined],['lu-mi-v1','skin.lu-mi.v1']] as const){
     const clock=new Date(2026,10,24,1)
     const registration=lumiSleep[key]
-    const catalog=getEmployeeCatalogWithSkin(id,skinId)!
-    expect(registration.sourceSha256).toBe(getOfficeAsset(catalog.walk.down).sha256)
+    const art=readFileSync(new URL('../art/bedroom-poses/sleep-'+key+'.png',import.meta.url))
+    expect(registration.sourceSha256).toBe(createHash('sha256').update(art).digest('hex'))
     const view=render(<OfficeBedroom {...props} {...{id,skinId,clock}} themeOwner={id} phase="night" bedtime/>)
     const cel=view.container.querySelector('[data-bedroom-pose="sleep"] image')!
     expect(cel.getAttribute('href')).toBe(registration.src)
@@ -309,7 +311,7 @@ it('renders each resident in the matching phone outfit and animated chair pose a
     const view=render(<OfficeBedroom {...opts} clock={new Date()}/>)
     const image=view.container.querySelector('[data-bedroom-pose="phone"] svg image')
     const usesOutfit=Boolean(skinId) || id==='gemini' || id==='grok'
-    expect(image?.getAttribute('href')).toContain(id==='lu-mi'?'/room-seated/lu-mi-'+(usesOutfit?'v1':'base')+'-sideRight.':usesOutfit?'phone-outfit.webp':'phone-standard.webp')
+    expect(image?.getAttribute('href')).toContain(id==='lu-mi'?'phone-lu-mi.webp':usesOutfit?'phone-outfit.webp':'phone-standard.webp')
     expect(view.getByText('躺在床上看手机')).toBeTruthy()
     view.unmount()
     const desk=routine.steps.find(s=>s.pose==='computer')!

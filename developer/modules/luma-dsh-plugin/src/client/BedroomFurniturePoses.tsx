@@ -1,3 +1,4 @@
+import classicWhaleSeat from './bedroomClassicWhaleSeat.generated.json'
 import { getRoomSeatedDrawing, type RoomSeatAngle } from '../../../../overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/roomSeated.ts'
 import { PERSONAL_BEDROOMS } from './bedroom-personal-layouts.ts'
 import { mapShopBedrooms } from './bedroom-shop-layouts.ts'
@@ -10,6 +11,8 @@ import { getDeskRearPose, type DeskView } from '../../../../overlays/deepseek-ha
 import chairGeometry from './bedroom-chair-plates.generated.json'
 import standardPhone from '../../art/bedroom-poses/phone-standard.webp'
 import outfitPhone from '../../art/bedroom-poses/phone-outfit.webp'
+import lumiPhone from '../../art/bedroom-poses/phone-lu-mi.webp'
+import lumiPhoneContacts from '../../art/bedroom-poses/phone-lu-mi.contacts.json'
 import dayChairs from '../../art/bedroom-poses/desk-chairs-day.webp'
 import nightChairs from '../../art/bedroom-poses/desk-chairs-night.webp'
 
@@ -263,7 +266,8 @@ function deskBearing(room:BedroomRoom){
 }
 export function getBedroomDeskModel(role:string,skinId:string|undefined,room:BedroomRoom):BedroomModel {
   const look=models[role+'-'+(skinId || role==='gemini' || role==='grok'?'v1':'base')]!
-  return deskBearing(room).yaw<50 ? look.quarter : look.side
+  const view=deskBearing(room).yaw<50 ? look.quarter : look.side
+  return room==='classic' && view.look==='jingyuniang-base' ? {...view,src:classicWhaleSeat.src,sha256:classicWhaleSeat.sha256} : view
 }
 
 // Clip the range of possible cushion centres by each physical key-bed edge.
@@ -461,32 +465,51 @@ function InstalledDeskPose({id,skinId,roomId,room,background,approach,seated,ela
   </g>
 }
 
-function LumiPhonePose({id,skinId,room,approach,reclined,animate,elapsed}:{
-  id:ResidentId;skinId?:string|undefined;room:Pick<Geometry,'head'|'feet'>;approach:Point;reclined:number;animate:boolean;elapsed:number
-}){
-  // The source is the original chair-free side view, with both knees already
-  // bent and the hands free. The handset sits behind the fingers.
-  const actor=seatedModel(id,skinId,'sideRight'),[w,h]=actor.cell
-  const head=actor.head,feet:Point=[actor.foot[0],actor.soleY]
-  const tx=room.feet[0]-room.head[0],ty=room.feet[1]-room.head[1],mirror=tx<0?-1:1
-  const dx=feet[0]-head[0],dy=feet[1]-head[1]
-  const hx=blend(approach[0]-mirror*20,room.head[0],reclined),hy=blend(approach[1]-129,room.head[1],reclined)
-  const length=blend(Math.hypot(20,123),Math.hypot(tx,ty),reclined)
-  const angle=blend(Math.atan2(123,mirror*20),Math.atan2(ty,tx),reclined)-Math.atan2(dy,dx*mirror)
-  const scale=length/Math.hypot(dx,dy)
-  const beat=elapsed%(4200+phoneRoles.indexOf(id)*137)
-  const frame=animate && beat>=1400 && beat<2150?Math.floor((beat-1400)/95)%actor.count:0
-  const rect=[frame*w,0,w,h]
-  const phone=actor.figureHeight*.105
-  return <g data-bedroom-pose="phone" data-desk-source={actor.src} data-costume-source={actor.sourceSrc}
-    transform={`translate(${hx} ${hy}) rotate(${angle*180/Math.PI}) scale(${scale*mirror} ${scale}) translate(${-head[0]} ${-head[1]})`}>
-    <g data-bedroom-handset="" transform={`translate(${actor.hand[0]} ${actor.hand[1]}) rotate(12)`}>
-      <rect x={-phone*.28} y={-phone*.76} width={phone*.56} height={phone} rx={phone*.075} fill="#36384c" stroke="#171825" strokeWidth={phone*.037}/>
-      <rect x={-phone*.21} y={-phone*.65} width={phone*.42} height={phone*.77} rx={phone*.035} fill="#a7c6d5"/>
-    </g>
-    <svg width={w} height={h} viewBox={rect.join(' ')} overflow="hidden">
-      <image href={actor.src} width={w*actor.count} height={h}/>
+function LumiPhoneDrawing({cell,contacts,target,facing,alpha,touch}: {
+  cell:number; contacts:readonly number[][]; target:{ head:Point; length:number; tilt:number };
+  facing:number; alpha:number; touch:number
+}) {
+  const filterId = useId()
+  const point = (index:number):Point => [contacts[index]![0]!,contacts[index]![1]!]
+  const [head,feet,handset] = [point(0),point(1),point(2)]
+  const dx = feet[0] - head[0], dy = feet[1] - head[1]
+  const mirror = Math.sign(dx) === facing ? 1 : -1
+  const scale = target.length / Math.hypot(dx,dy)
+  const angle = (target.tilt - Math.atan2(dy,dx * mirror)) * 180 / Math.PI
+  const motionMap = useMemo(() => 'data:image/svg+xml,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><radialGradient id="w"><stop offset="0" stop-color="#e75d80"/><stop offset=".55" stop-color="#b47780"/><stop offset="1" stop-color="#808080"/></radialGradient></defs><rect width="240" height="240" fill="#808080"/><ellipse cx="${handset[0]}" cy="${handset[1]}" rx="25" ry="25" fill="url(#w)"/></svg>`),[handset])
+  return <g opacity={alpha} transform={`translate(${target.head[0]} ${target.head[1]}) rotate(${angle}) scale(${scale * mirror} ${scale}) translate(${-head[0]} ${-head[1]})`}>
+    <svg width="240" height="240" overflow="hidden" viewBox="0 0 240 240">
+      {!!touch && <defs><filter id={filterId} x="0" y="0" width="240" height="240" filterUnits="userSpaceOnUse">
+        <feImage href={motionMap} x="0" y="0" width="240" height="240" result="wrist"/>
+        <feDisplacementMap in="SourceGraphic" in2="wrist" xChannelSelector="R" yChannelSelector="G" scale={touch}/>
+      </filter></defs>}
+      <g filter={touch ? `url(#${filterId})` : undefined}>
+        <image href={lumiPhone} x={-240 * (cell % 2)} y={-240 * Math.floor(cell / 2)} width="480" height="480"/>
+      </g>
     </svg>
+  </g>
+}
+
+function LumiPhonePose({skinId,room,approach,reclined,animate,elapsed}:{
+  id:ResidentId;skinId?:string|undefined;room:Pick<Geometry,'head'|'feet'>;approach:Point;reclined:number;animate:boolean;elapsed:number
+}) {
+  const outfit = Boolean(getEmployeeSkinPack('lu-mi',skinId))
+  const tx = room.feet[0] - room.head[0], ty = room.feet[1] - room.head[1]
+  const facing = Math.sign(tx) || 1
+  const target = {
+    head: [blend(approach[0] - facing * 20,room.head[0],reclined),blend(approach[1] - 129,room.head[1],reclined)] as Point,
+    length: blend(Math.hypot(20,123),Math.hypot(tx,ty),reclined),
+    tilt: blend(Math.atan2(123,facing * 20),Math.atan2(ty,tx),reclined),
+  }
+  const reclineWeight = Math.min(1,Math.max(0,(reclined - .48) / .14))
+  const beat = elapsed % 5160
+  const touch = animate ? Math.max(0,1 - Math.abs(beat - 1620) / 195) * 3 : 0
+  return <g data-bedroom-pose="phone" data-costume-source={outfit ? 'lu-mi-v1' : 'lu-mi-base'}>
+    {reclineWeight < 1 && <LumiPhoneDrawing cell={outfit ? 2 : 0} contacts={outfit ? lumiPhoneContacts.outfitSeated : lumiPhoneContacts.baseSeated}
+      target={target} facing={facing} alpha={1 - reclineWeight} touch={touch}/>}
+    {reclineWeight > 0 && <LumiPhoneDrawing cell={outfit ? 3 : 1} contacts={outfit ? lumiPhoneContacts.outfitReclined : lumiPhoneContacts.baseReclined}
+      target={target} facing={facing} alpha={reclineWeight} touch={touch}/>}
   </g>
 }
 
@@ -500,7 +523,13 @@ function seatedModel(role:ResidentId,skinId:string|undefined,angle:RoomSeatAngle
 export function getLumiDeskModel(role:ResidentId,skinId:string|undefined,room:BedroomRoom){
   const {side,yaw}=deskBearing(room)
   const angle=yaw<50?(side<0?'quarterLeft':'quarterRight'):(side<0?'sideLeft':'sideRight')
-  return seatedModel(role,skinId,angle)
+  const model=seatedModel(role,skinId,angle)
+  // The green chair has a closed back. This registered cel carries its cape
+  // train forward over the cushion edge; the original arm and shoe rig is shared.
+  if(room==='classic' && role==='lu-mi' && skinId==='skin.lu-mi.v1' && angle==='quarterRight') {
+    return {...model,src:'/luma-office/luma-plugin-art/room-seated/classic-green-chair-lu-mi-v1.82ae2dd3b73f.webp',sha256:'82ae2dd3b73f0339013d3ed3ed89049c7587cffbf4774c0416a3295fe1c07322'}
+  }
+  return model
 }
 type LumiModel=ReturnType<typeof seatedModel>
 

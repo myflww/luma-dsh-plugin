@@ -67,6 +67,52 @@ def check_glb(data):
     return [item["uri"] for item in model.get("images", []) + model.get("buffers", []) if "uri" in item]
 
 
+def check_pickup_art(public, pose_index, counts):
+    standing, variants, layers = [
+        json.loads(pose_index.with_name(name + ".generated.json").read_text(encoding="utf8"))
+        for name in ("actorPoseAtlas", "actorPickupAtlas", "actorPickupLayers")
+    ]
+    if set(variants) != {"longmama-base","lu-mi-base","lu-mi-v1"} or set(layers) != set(variants):
+        raise ValueError("pickup costume coverage differs from standing art")
+    for key in variants:
+        base, extra, rig = standing[key], variants[key], layers[key]
+        width, height = base["cell"]
+        for meta in (extra, rig):
+            if any(meta[p] != base[p] for p in ("cell", "foot", "grip", "figureHeight")):
+                raise ValueError(f"{key}: pickup registration does not match the floor pose")
+        with Image.open(public/base["src"][1:]) as neutral, Image.open(public/extra["src"][1:]) as sheet, Image.open(public/rig["src"][1:]) as parts:
+            if sheet.size != (8*width,10*height) or parts.size != (6*width,4*height):
+                raise ValueError(f"{key}: incorrect pickup sheet dimensions")
+            stand = neutral.crop((0,0,width,height)).tobytes()
+            for i in range(80):
+                x, y = i%8*width, i//8*height
+                frame = sheet.crop((x,y,x+width,y+height))
+                box = frame.getchannel("A").point(lambda a: 255 if a>80 else 0).getbbox()
+                if not box or min(box[0],box[1],width-box[2],height-box[3])<2:
+                    raise ValueError(f"{key}: pickup frame {i} empty or clipped")
+                if i in (0,39,40,79) and frame.tobytes()!=stand:
+                    raise ValueError(f"{key}: standing registration jumps at pickup frame {i}")
+                counts["pickupMotionFrames"] += 1
+            if len(rig["pivots"]) != 3 or any(len(joints)!=6 for joints in rig["pivots"]):
+                raise ValueError(f"{key}: missing material joints")
+            for row, joints in enumerate(rig["pivots"]):
+                for col, (px, py) in enumerate(joints):
+                    x, y = col*width, row*height
+                    alpha = parts.crop((x,y,x+width,y+height)).getchannel("A")
+                    if not alpha.getbbox() or not (0 < px < width and 0 < py < height):
+                        raise ValueError(f"{key}: invalid material or pivot at {row}/{col}")
+                    # The padded test also detects content which rotation would
+                    # clip away, even when the nominal source cel fits exactly.
+                    padded = Image.new("L",(width+64,height+64))
+                    padded.paste(alpha,(32,32))
+                    limit = (12,12,14,14,8,0)[col]
+                    for angle in {limit,-limit}:
+                        box=padded.rotate(angle,center=(px+32,py+32)).getbbox()
+                        if not box or min(box[0]-32,box[1]-32,width+32-box[2],height+32-box[3]) < 1:
+                            raise ValueError(f"{key}: clipped material at pose {row}, column {col}, {angle} degrees")
+                    counts["pickupMaterialLayers"] += 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path)
@@ -145,6 +191,10 @@ def main():
     pet_art = package / "native-desktop/pet-art"
     pose_index = Path(__file__).resolve().parent / "overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/actorPoseAtlas.generated.json"
     costumes = set(json.loads(pose_index.read_text(encoding="utf8")))
+    try:
+        check_pickup_art(public, pose_index, counts)
+    except (ValueError, KeyError, OSError) as error:
+        errors.append({"file": "pickup-variants/pickup-layers", "error": str(error)})
     for folder in ("", "bottom", "bottom-night", "greet", "drowsy", "lunch", "ledge", "performance"):
         directory = pet_art / folder
         actual = {file.stem for file in directory.glob("*.png")}

@@ -1,0 +1,11 @@
+{
+  "src": "/luma-office/luma-plugin-art/bedroom-seat-fit/classic-jingyuniang-base-quarter.43de6e17f8dd.webp",
+  "sha256": "43de6e17f8dd36f24e63430a16872a5e4658833cc32567eeb3d3825ecb1317cc",
+  "source": "/luma-office/luma-plugin-art/bedroom-seated/jingyuniang-base-quarter.70ac673a2ead.webp",
+  "patch": [
+    114,
+    335,
+    118,
+    77
+  ]
+}

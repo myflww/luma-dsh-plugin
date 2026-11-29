@@ -1,0 +1,12 @@
+{
+  "sourceSha256": "70ac673a2eada56a7bd2e5c2891701286326debda41d1e6115c8efd74ef85667",
+  "patchSha256": "3bbb440b4a69636adee9c3b73e170a40b24fb91d22c3457095e2e59e881bc94e",
+  "patch": [
+    114,
+    335,
+    118,
+    77
+  ],
+  "room": "classic",
+  "costume": "jingyuniang-base"
+}

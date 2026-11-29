@@ -43,6 +43,9 @@ const gaits=JSON.parse(await readFile(join(repo,'overlays/deepseek-harness/luma-
 const poses=JSON.parse(await readFile(join(repo,'overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/actorPoseAtlas.generated.json'),'utf8'))
 const gestures=JSON.parse(await readFile(join(repo,'overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/actorGestureAtlas.generated.json'),'utf8'))
 const looks=JSON.parse(await readFile(join(repo,'overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/actorLookAtlas.generated.json'),'utf8'))
+const pickupDirectory=join(repo,'overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d')
+const [pickupStrips,pickupLayers]=await Promise.all(['actorPickupAtlas','actorPickupLayers'].map(async name=>
+  JSON.parse(await readFile(join(pickupDirectory,name+'.generated.json'),'utf8'))))
 for (const preset of Object.keys(employees)) {
   const role = preset === 'luma-duanmu-yan' ? 'shan' : preset.slice('luma-'.length)
   for (const variant of ['base', 'v1']) {
@@ -78,7 +81,11 @@ for (const preset of Object.keys(employees)) {
     if(!gesture || gesture.count!==16 || gesture.actions?.length!==2)throw Error('Missing desktop gestures for '+key)
     const look=looks[key]
     if(!look || look.count!==25 || !look.eyesSrc)throw Error('Missing desktop gaze artwork for '+key)
+    const pickups=pickupStrips[key],layers=pickupLayers[key]
+    const extraPickup=key==='longmama-base'||key==='lu-mi-base'||key==='lu-mi-v1'
+    if(extraPickup && (pickups?.count!==80 || layers?.count!==24))throw Error('Missing dragon pickup artwork')
     petArt[key]={strips,poses:{...pose,path:pose.src.slice(1),gestures:{...gesture,path:gesture.src.slice(1)},
+        ...(extraPickup ? {pickups:{...pickups,path:pickups.src.slice(1)},layers:{...layers,path:layers.src.slice(1)}} : {}),
         look:{...look,path:look.src.slice(1),eyesPath:look.eyesSrc.slice(1)}},
       sleep:sleeper.url.slice(1),sleepMirror:dx<0,sleepAngle:13-Math.atan2(dy,Math.abs(dx))*180/Math.PI}
   }

@@ -1,6 +1,6 @@
 {
   "name": "@luma/dsh-plugin",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "description": "从鲸鱼娘开始，收集伙伴与房间，在 DeepSeek Harness 中聊天、协作和保存记忆。",
   "private": true,
   "type": "module",
@@ -11,7 +11,12 @@
     "./package.json": "./package.json"
   },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml", "platforms": ["win32"] },
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "platforms": [
+        "win32"
+      ]
+    },
     "client": {
       "platform": "web",
       "inject": [

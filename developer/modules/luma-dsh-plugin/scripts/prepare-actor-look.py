@@ -4,6 +4,7 @@ Full cels already contain the matching gaze. For an eye lead, composite the
 small sheet's [head row, gaze column] at eyesOrigin in the same standing cel.
 Both index axes run from top left to bottom right in a five-by-five grid.
 """
+import argparse
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -191,8 +192,14 @@ def main():
     landmarks = json.loads((ROOT / 'art/actor-poses-keys/standing/landmarks.json').read_text(encoding='utf8'))
     if bases.keys() != landmarks.keys():
         raise ValueError('Every selectable standing drawing needs head and eye registration')
-    index, records = {}, []
-    for key, meta in bases.items():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--only', choices=bases, nargs='+', help='Rebuild selected outfits')
+    selected = parser.parse_args().only
+    index_path = OFFICE / 'actorLookAtlas.generated.json'
+    index = json.loads(index_path.read_text(encoding='utf8')) if selected else {}
+    records = []
+    for key in selected or bases:
+        meta = bases[key]
         heads, eyes, info = make_sheets(key, meta, landmarks[key])
         src, digest = publish(key, heads, records)
         eye_src, eye_digest = publish(key + '-eyes', eyes, records)
@@ -202,10 +209,12 @@ def main():
         print(key, info['eyesCell'], flush=True)
     manifest = ROOT / 'lib/asset-manifest.json'
     previous = json.loads(manifest.read_text(encoding='utf8'))
-    active = [row for row in previous if Path(row['path']).parent != ART] + records
+    keep = {info[k].lstrip('/') for info in index.values() for k in ('src','eyesSrc')}
+    changed = {row['path'] for row in records}
+    active = [row for row in previous if Path(row['path']).parent != ART or row['path'] in keep - changed] + records
     for path, obj in ((manifest, active), (OFFICE / 'actorLookAtlas.generated.json', index)):
         write(path, (json.dumps(obj, indent=2, ensure_ascii=False) + '\n').encode('utf8'))
-    expected = {Path(record['path']).name for record in records}
+    expected = {Path(path).name for path in keep}
     for folder in ('art/release-assets', 'public'):
         for file in (ROOT / folder / ART).glob('*.png'):
             parts = file.name.split('.')

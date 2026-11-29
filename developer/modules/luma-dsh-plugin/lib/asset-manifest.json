@@ -8680,11 +8680,6 @@
     "sha256": "ceecf1194df84cba4b2c9c8f4e036b7badf1804c12153cb734dc797f8e8874d6"
   },
   {
-    "path": "luma-office/luma-plugin-art/bedroom-longmama-sleep.2dfd5ccbc480.png",
-    "bytes": 1769665,
-    "sha256": "2dfd5ccbc480061d7938bc008b975daaba19fbb062d7e49f33875f76d58cdd5a"
-  },
-  {
     "path": "luma-office/luma-plugin-art/bedroom-lu-mi-day.5a3d7661c703.png",
     "bytes": 3172379,
     "sha256": "5a3d7661c703a8a744c042d8a73da454c9fc21ef56604e266178490d5f6c6757"
@@ -8950,11 +8945,6 @@
     "sha256": "5f4cd541c1578dc80b23f8220f2b08258d8502f0a75a41f38ee51b99b3b53347"
   },
   {
-    "path": "luma-office/luma-plugin-art/office-reception/longmama-base.6e41b21cad02.webp",
-    "bytes": 475738,
-    "sha256": "6e41b21cad029417ee3b80f23fffa45ce07c110d747101130c59189d209d888d"
-  },
-  {
     "path": "luma-office/luma-plugin-art/office-reception/longmama-v1.6028ba527005.webp",
     "bytes": 560962,
     "sha256": "6028ba5270053136c45148a44e6b24de36a5af3c743255f902775a57f282c5db"
@@ -9018,11 +9008,6 @@
     "path": "luma-office/luma-plugin-art/bedroom-seated/jingyuniang-v1-side.799f8cea0bca.webp",
     "sha256": "799f8cea0bca4ff03c8246820586a0e99a0835d500fa994192db64768e644314",
     "bytes": 137940
-  },
-  {
-    "path": "luma-office/luma-plugin-art/bedroom-seated/longmama-base-side.25789aea121d.webp",
-    "sha256": "25789aea121dedf64099c34b27ef251219e1ef7fd4651311ad298f4353d09fae",
-    "bytes": 143300
   },
   {
     "path": "luma-office/luma-plugin-art/bedroom-seated/longmama-v1-side.88fb74d1d995.webp",
@@ -9090,11 +9075,6 @@
     "bytes": 140820
   },
   {
-    "path": "luma-office/luma-plugin-art/bedroom-seated/longmama-base-quarter.4a01fd944dc7.webp",
-    "sha256": "4a01fd944dc78fd79a50a4e849e1696e55ac650ab27b2c1e219070f58040239a",
-    "bytes": 162116
-  },
-  {
     "path": "luma-office/luma-plugin-art/bedroom-seated/longmama-v1-quarter.8ab37aadd594.webp",
     "sha256": "8ab37aadd59441bb5f720f8b3cda75e6e5d6cfcc0003d41698aed1a799a88328",
     "bytes": 144458
@@ -9158,11 +9138,6 @@
     "path": "luma-office/luma-plugin-art/rear-desk/jingyuniang-v1-high.5784ff09505d.webp",
     "bytes": 135476,
     "sha256": "5784ff09505d6c7571f47203e0bb48452fcfb56d2f00a381b307a50890ce298d"
-  },
-  {
-    "path": "luma-office/luma-plugin-art/rear-desk/longmama-base-high.855d12365a28.webp",
-    "bytes": 148716,
-    "sha256": "855d12365a28fa5a0b13605c4a52d81229ecd83d4072988a5bc21dfd0369f9ad"
   },
   {
     "path": "luma-office/luma-plugin-art/rear-desk/longmama-v1-high.77155250b6cf.webp",
@@ -9250,11 +9225,6 @@
     "sha256": "35d2aca34efed5a3f8f889712c7a511080cd9a9bed5ad21ff6177bd650b1696e"
   },
   {
-    "path": "luma-office/luma-plugin-art/rear-desk/alpine-longmama-base-joint.d4ff8de32fb1.webp",
-    "bytes": 141330,
-    "sha256": "d4ff8de32fb150c8091c63efb51c99bf516f29558241c6c35283e500ff46d85b"
-  },
-  {
     "path": "luma-office/luma-plugin-art/rear-desk/alpine-longmama-v1-joint.226fc0ef1ce1.webp",
     "bytes": 163574,
     "sha256": "226fc0ef1ce102dd50cea767d98c4de22e951bc5e7120dba554ea035215617f7"
@@ -9268,11 +9238,6 @@
     "path": "luma-office/luma-plugin-art/rear-desk/rose-jingyuniang-v1-joint.5be52f1b37d5.webp",
     "bytes": 144458,
     "sha256": "5be52f1b37d5bffc0613811d887a183bb75d94fa2f478ec79f1b2172d928c32b"
-  },
-  {
-    "path": "luma-office/luma-plugin-art/rear-desk/rose-longmama-base-joint.1643de686a58.webp",
-    "bytes": 125778,
-    "sha256": "1643de686a58eb7bccde882d65231fe5342fe8f0586e29705b2df83307b24c19"
   },
   {
     "path": "luma-office/luma-plugin-art/rear-desk/alpine-claude-base-joint.00d84ef51d0a.webp",
@@ -9370,11 +9335,6 @@
     "sha256": "2c980db068ae129b13dcb2ae80e5e16d1973ba11759963954221a69c8e3f24fe"
   },
   {
-    "path": "luma-office/luma-plugin-art/rear-desk/longmama-base.efd446ae4dd6.webp",
-    "bytes": 598496,
-    "sha256": "efd446ae4dd62bb71a638231da195be1a62710177537fb82cb121c494da9f0df"
-  },
-  {
     "path": "luma-office/luma-plugin-art/rear-desk/longmama-v1.f14b0992b9af.webp",
     "bytes": 616612,
     "sha256": "f14b0992b9af759d1c28de66bced85394785ee945863a87619acfab9a15eab88"
@@ -9440,11 +9400,6 @@
     "bytes": 3731731
   },
   {
-    "path": "luma-office/luma-plugin-art/actor-poses/longmama-base.4d5e7a000313.png",
-    "sha256": "4d5e7a0003133046e7276f63e8caa2085eab87cfebe1d19bb2f29da646f7c6fb",
-    "bytes": 3831655
-  },
-  {
     "path": "luma-office/luma-plugin-art/actor-poses/longmama-v1.4c52a669011f.png",
     "sha256": "4c52a669011fa6de9d07a04262182d03031e1a7522880b0a8b73a4a556b4dc46",
     "bytes": 3864820
@@ -9498,11 +9453,6 @@
     "path": "luma-office/luma-plugin-art/idle-gestures/jingyuniang-v1.5f43d396ef95.png",
     "sha256": "5f43d396ef9579e9eedb27a49dff8c62b09767a18d0a1bc2f4785b4971c1ae1c",
     "bytes": 1174653
-  },
-  {
-    "path": "luma-office/luma-plugin-art/idle-gestures/longmama-base.965cd412a7ad.png",
-    "sha256": "965cd412a7ad8e2f93a496e055c90443ce35f7a1071da871610f4efb15779655",
-    "bytes": 1320066
   },
   {
     "path": "luma-office/luma-plugin-art/idle-gestures/longmama-v1.318326df7874.png",
@@ -9610,21 +9560,6 @@
     "bytes": 407809
   },
   {
-    "path": "luma-office/luma-plugin-art/gait-4c5a8bc8484f.0457e4cc2216.png",
-    "sha256": "0457e4cc2216a9b572e1dd2598ec27eeb953438da5740823c07c4469f6f30691",
-    "bytes": 344229
-  },
-  {
-    "path": "luma-office/luma-plugin-art/gait-4edcaa1248f6.5c9b0991aedb.png",
-    "sha256": "5c9b0991aedb32856b47a003ec5b55463eaddd5fe6902bcae810b5679d2cae42",
-    "bytes": 347137
-  },
-  {
-    "path": "luma-office/luma-plugin-art/gait-4fe0b5ba060d.9a7a8b029c65.png",
-    "sha256": "9a7a8b029c6542e213aa97cf3d05335d11225ebe1ec82c2e420902dc155f55d7",
-    "bytes": 394171
-  },
-  {
     "path": "luma-office/luma-plugin-art/gait-518606e83407.57e6b991df4a.png",
     "sha256": "57e6b991df4acb1e346c78663009dbb78bf52efa3aa64741a4da7f59e9882d4f",
     "bytes": 309320
@@ -9635,19 +9570,9 @@
     "bytes": 339463
   },
   {
-    "path": "luma-office/luma-plugin-art/gait-5cef2e4611ef.c61c658f58c4.png",
-    "sha256": "c61c658f58c41a20da2e86bfbdf76be3ed4d879cdb4ef9cc04ff3b5d57493b2e",
-    "bytes": 702832
-  },
-  {
     "path": "luma-office/luma-plugin-art/gait-6b5f382de318.2c1da04b8c45.png",
     "sha256": "2c1da04b8c453d0de0e7473cdb22147a3d228354d211a2588be70185c1807f9c",
     "bytes": 327702
-  },
-  {
-    "path": "luma-office/luma-plugin-art/gait-70fe69338fae.1db2032bc5e2.png",
-    "sha256": "1db2032bc5e237cff092b5219812a1b11d1081c0ce530a12196342ecf188188a",
-    "bytes": 709447
   },
   {
     "path": "luma-office/luma-plugin-art/gait-771a359acf06.d49405aa5992.png",
@@ -9658,11 +9583,6 @@
     "path": "luma-office/luma-plugin-art/gait-7b55652993cb.d3bf97f3c785.png",
     "sha256": "d3bf97f3c785aa8f1bf13af036015dd96a276e2f01fae6338758d520e83d081f",
     "bytes": 305135
-  },
-  {
-    "path": "luma-office/luma-plugin-art/gait-7f6e9d6199c8.c90e538e611e.png",
-    "sha256": "c90e538e611e4bb5c9fc31ae3b6443d6459d6eee47516503e94e7edd7c060e1c",
-    "bytes": 1640551
   },
   {
     "path": "luma-office/luma-plugin-art/gait-8ac9e268df69.f33fef01b0e4.png",
@@ -9683,11 +9603,6 @@
     "path": "luma-office/luma-plugin-art/gait-9e59c9d7878d.d64126d489a0.png",
     "sha256": "d64126d489a069b9a8b37b076de78b4fd01042790c1e013459be0d683d5fecd0",
     "bytes": 303071
-  },
-  {
-    "path": "luma-office/luma-plugin-art/gait-a30c6aeac5eb.9dd86f8682b7.png",
-    "sha256": "9dd86f8682b71638b65ad65f38cc01f6e62fa7da43668ba228dd2bd30bfa2d55",
-    "bytes": 371811
   },
   {
     "path": "luma-office/luma-plugin-art/gait-a3d8b48b0862.03fe31194ff4.png",
@@ -9725,11 +9640,6 @@
     "bytes": 289594
   },
   {
-    "path": "luma-office/luma-plugin-art/gait-befc44738fec.79bb77d4b573.png",
-    "sha256": "79bb77d4b573a7c232bb1b0a5d51a28cd345ddd8c6f1146dbb2cd80428047f0a",
-    "bytes": 1530531
-  },
-  {
     "path": "luma-office/luma-plugin-art/gait-bf444f398981.ca8068c5df3e.png",
     "sha256": "ca8068c5df3ec4dff7ebbcd2117f7e88a431a63415f04db2c9c055dc50242ad2",
     "bytes": 340995
@@ -9750,29 +9660,9 @@
     "bytes": 331870
   },
   {
-    "path": "luma-office/luma-plugin-art/gait-c626e4e953e1.927f2bbe4020.png",
-    "sha256": "927f2bbe40208b2bc330541c8556a063e1ff230f25fb159a5357d21d07fedfc5",
-    "bytes": 1678193
-  },
-  {
-    "path": "luma-office/luma-plugin-art/gait-da3e6f0e4169.70f04ff97a15.png",
-    "sha256": "70f04ff97a15dea7a16983f0698ed1d6d9b290d263cb19e11c79be130718d83a",
-    "bytes": 1842361
-  },
-  {
     "path": "luma-office/luma-plugin-art/gait-dd349936ef98.8eb92aad81c8.png",
     "sha256": "8eb92aad81c8d133c26840fed8d60528feff4595d8b60a6c62282790029d3aef",
     "bytes": 326634
-  },
-  {
-    "path": "luma-office/luma-plugin-art/gait-de9dd32a823b.959e589bb059.png",
-    "sha256": "959e589bb059cc38ce634183d416153ac8abba1272f48a71851a14e7ff390f6d",
-    "bytes": 655290
-  },
-  {
-    "path": "luma-office/luma-plugin-art/gait-dee8ac599679.fb8791437766.png",
-    "sha256": "fb879143776606ee4aa1a8a6adc8bc0c446253dd91df3a92d1b67dbf7ce583a2",
-    "bytes": 459941
   },
   {
     "path": "luma-office/luma-plugin-art/gait-e394724fcf22.566e453ef133.png",
@@ -9880,26 +9770,6 @@
     "bytes": 156756
   },
   {
-    "path": "luma-office/luma-plugin-art/idle-gestures/lu-mi-base.2137480720d4.png",
-    "sha256": "2137480720d4824fbff514604b20a7bc3a2034f90ca4bbfb2c7d15fa8b748b4a",
-    "bytes": 783489
-  },
-  {
-    "path": "luma-office/luma-plugin-art/idle-gestures/lu-mi-v1.55f3b5fd15bc.png",
-    "sha256": "55f3b5fd15bc4e0be19e3877fa18132b67792582999d9dfd76b8c947073f7dd0",
-    "bytes": 862029
-  },
-  {
-    "path": "luma-office/luma-plugin-art/actor-poses/lu-mi-base.8fdd51238d54.png",
-    "sha256": "8fdd51238d542f63d367c80bec4591cf47a5ece42e1332eb6750595e9bb63fd4",
-    "bytes": 3304342
-  },
-  {
-    "path": "luma-office/luma-plugin-art/actor-poses/lu-mi-v1.0243d5b9662b.png",
-    "sha256": "0243d5b9662bb7a17f095d001b5116119c2c85ca05fc2a559df200c2c8f2081b",
-    "bytes": 3135519
-  },
-  {
     "path": "luma-office/luma-plugin-art/actor-look/bai-shuangming-base.51901cc05ca0.png",
     "bytes": 1177601,
     "sha256": "51901cc05ca01c4b816bf7499c57138a18032e40bc94b1dfd99fec59a5d74d6f"
@@ -9980,16 +9850,6 @@
     "sha256": "a800b7597405685d04b77a21150ed8355220ff39ee9d04d9d18c064149a64992"
   },
   {
-    "path": "luma-office/luma-plugin-art/actor-look/longmama-base.df81ac7ea2be.png",
-    "bytes": 1134817,
-    "sha256": "df81ac7ea2befff5928b5c56156610e95bd3dee9198931d6ec9c83bc95f15712"
-  },
-  {
-    "path": "luma-office/luma-plugin-art/actor-look/longmama-base-eyes.58f44eafaf4c.png",
-    "bytes": 708809,
-    "sha256": "58f44eafaf4cfa29473ca3edfd41bd1f4aaa79835dfa8aeaeabfeb61db409f0a"
-  },
-  {
     "path": "luma-office/luma-plugin-art/actor-look/longmama-v1.d5f50a0db0f8.png",
     "bytes": 1129100,
     "sha256": "d5f50a0db0f8d712508be666c109a315e487c5bed299496a0b4eedbd53f61f36"
@@ -9998,26 +9858,6 @@
     "path": "luma-office/luma-plugin-art/actor-look/longmama-v1-eyes.f45ede6e03a0.png",
     "bytes": 756285,
     "sha256": "f45ede6e03a06b1c8df2cce78c5c973874bdef93eb24688088531ca6bf3be94f"
-  },
-  {
-    "path": "luma-office/luma-plugin-art/actor-look/lu-mi-base.7e90f91ca260.png",
-    "bytes": 716932,
-    "sha256": "7e90f91ca2604f1cefb70bb81583c142c1331cfbef54cf007bafce1edb610fa2"
-  },
-  {
-    "path": "luma-office/luma-plugin-art/actor-look/lu-mi-base-eyes.c454afdba5bc.png",
-    "bytes": 658287,
-    "sha256": "c454afdba5bc083ed2c9b2acc5ab8af297d613671655e833902505e9c1bbd61c"
-  },
-  {
-    "path": "luma-office/luma-plugin-art/actor-look/lu-mi-v1.f6c35cac4564.png",
-    "bytes": 710268,
-    "sha256": "f6c35cac4564763d19c85de06bd1481994fa70a678941f20e4bdd15cce435867"
-  },
-  {
-    "path": "luma-office/luma-plugin-art/actor-look/lu-mi-v1-eyes.fa664fc06997.png",
-    "bytes": 691868,
-    "sha256": "fa664fc06997ab40ee5c1565eb571a420f2bc2ddc971c465cbbb27aea4974eea"
   },
   {
     "path": "luma-office/luma-plugin-art/actor-look/shan-base.7cb9d2251654.png",
@@ -10040,13 +9880,253 @@
     "sha256": "0e6b69f5f7e78634178434ef771533a1aecbe22c1dd680edfeacdecb527126c8"
   },
   {
-    "path": "luma-office/luma-plugin-art/bedroom-sleep/lu-mi-base.7c012b9906ad.png",
-    "sha256": "7c012b9906adec8ef851018c185e0dd55b38f8cce68f24cfd63c39d1615b155b",
-    "bytes": 229414
+    "path": "luma-office/luma-plugin-art/bedroom-longmama-sleep.4dbefb2aac22.png",
+    "sha256": "4dbefb2aac22331873871a2cc018a7a89276c45ab6b264b5655d9f83aa9d63fc",
+    "bytes": 1727587
   },
   {
-    "path": "luma-office/luma-plugin-art/bedroom-sleep/lu-mi-v1.2cbed7303bfc.png",
-    "sha256": "2cbed7303bfcdd09694bd4e0d0675a3b117b970e238e80142be6502d1e516b19",
-    "bytes": 228132
+    "path": "luma-office/luma-plugin-art/actor-poses/longmama-base.e033197088a1.png",
+    "bytes": 4332676,
+    "sha256": "e033197088a10cd646bae825e45bc5f25ecb7b764587b439212d571529ae922f"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/actor-look/longmama-base.5103a6bb85fc.png",
+    "bytes": 956678,
+    "sha256": "5103a6bb85fc60c4f01ea6211d51cb2f0e7826ca3f38f2000ff139408f700c9f"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/actor-look/longmama-base-eyes.148f95025cba.png",
+    "bytes": 684062,
+    "sha256": "148f95025cba30a4cc9144d1080db6c98dfa7afc8044423c81b244e5592aeb5b"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/idle-gestures/longmama-base.de83d41cf0e9.png",
+    "bytes": 1288082,
+    "sha256": "de83d41cf0e9d52c2f34595486dd63f73f4c2b920ab6c3b0138ea637ceb28f3d"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/pickup-variants/longmama-base.b5b3a8b15952.png",
+    "bytes": 6261327,
+    "sha256": "b5b3a8b15952a1832ebf49f21eebafc3558755e744a5294c0e1241e38d6a7bde"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/pickup-layers/longmama-base.68487c982651.png",
+    "bytes": 770054,
+    "sha256": "68487c982651496bc7d4c0b055503d13274fd43e6b589e43fe280f8194145a27"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-4edcaa1248f6.6e686e5610e8.png",
+    "bytes": 1025435,
+    "sha256": "6e686e5610e8fcc2f21cefc2c874574233af5820fc5ba63f96ab5264d082e5ce"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-4c5a8bc8484f.f6444c428392.png",
+    "bytes": 970269,
+    "sha256": "f6444c428392397191ff4d53eb65ab910c92441bb356b00930ad9a1a78ae19f8"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-a30c6aeac5eb.f635b56f4009.png",
+    "bytes": 449803,
+    "sha256": "f635b56f40095f3eb637ee3b7e261b83f10ac748578a288cd6c41c124b1f1831"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-4fe0b5ba060d.556ba505a444.png",
+    "bytes": 526878,
+    "sha256": "556ba505a444b7ece49a1d749b3651cdd7d570115ad2109f71854a874f3e0ed6"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bedroom-seat-fit/classic-jingyuniang-base-quarter.43de6e17f8dd.webp",
+    "bytes": 139582,
+    "sha256": "43de6e17f8dd36f24e63430a16872a5e4658833cc32567eeb3d3825ecb1317cc"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/actor-poses/lu-mi-base.bfd9c95d8831.png",
+    "sha256": "bfd9c95d88315ac265ae368fe476e3421be76a20408410843aa70a72827cf71d",
+    "bytes": 3263452
+  },
+  {
+    "path": "luma-office/luma-plugin-art/actor-look/lu-mi-base.7e4828930d66.png",
+    "sha256": "7e4828930d660ad3aaaa0c28f03bcf0ca4e24de7b9eb83b9e8b72516f8aa9640",
+    "bytes": 888930
+  },
+  {
+    "path": "luma-office/luma-plugin-art/actor-look/lu-mi-base-eyes.d434312f1632.png",
+    "sha256": "d434312f1632d18ca8e7eb3339caac8cf24823ec89496703521f7bb31b74306d",
+    "bytes": 720137
+  },
+  {
+    "path": "luma-office/luma-plugin-art/idle-gestures/lu-mi-base.f209ebaeead2.png",
+    "sha256": "f209ebaeead2ec376628dca4768e978c93bd186213854c8bce80f0b9c1bd0151",
+    "bytes": 1048433
+  },
+  {
+    "path": "luma-office/luma-plugin-art/pickup-variants/lu-mi-base.22a881e8fcfd.png",
+    "sha256": "22a881e8fcfdeced0fecce063e3c8129895aa4949474754814263e1180bdc277",
+    "bytes": 4362403
+  },
+  {
+    "path": "luma-office/luma-plugin-art/pickup-layers/lu-mi-base.2aac14193ec5.png",
+    "sha256": "2aac14193ec5901a3d93864242a1d5c9046e9a7ab12bd46616d711573aade6df",
+    "bytes": 503080
+  },
+  {
+    "path": "luma-office/luma-plugin-art/pickup-layers/lu-mi-v1.4b15c3d67ae6.png",
+    "sha256": "4b15c3d67ae68df2bde1946408a9b835ca2389b166090d39a666c2ed0ea6dc8a",
+    "bytes": 427084
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-c626e4e953e1.75e9553b3116.png",
+    "sha256": "75e9553b31162be9be51c894ba853088b2174fdac7e27d5e5ef72fa75cbe26b0",
+    "bytes": 1432947
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-da3e6f0e4169.3e914be8c68e.png",
+    "sha256": "3e914be8c68ee779dab62fd049557cb608a4e5b03e9500e8fa78278abe641ae2",
+    "bytes": 1493387
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-dee8ac599679.0b868f1e3bd7.png",
+    "sha256": "0b868f1e3bd75242d835b23bd5fbf07bed5be72a955ea800810d6bbfb6b9a961",
+    "bytes": 767230
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-5cef2e4611ef.bcbd17a474b4.png",
+    "sha256": "bcbd17a474b4abff9142415bb93e591791649124644a03aa84e246ab98f635d8",
+    "bytes": 786874
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-7f6e9d6199c8.35226cf5acd7.png",
+    "sha256": "35226cf5acd7c490fe6cc834f35ac6376429cda9f272a687de99915002b16e02",
+    "bytes": 1515241
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-befc44738fec.b3e2268d87e4.png",
+    "sha256": "b3e2268d87e40972fa721a8bd8de97a098ccee4b215fc2545f7e3886148a1de0",
+    "bytes": 1452000
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-de9dd32a823b.f1e0bdc7eb20.png",
+    "sha256": "f1e0bdc7eb20ced74f5d3229ae60fb8b38684d019c1dbec68c046b814d3e322d",
+    "bytes": 701526
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-70fe69338fae.66961bc15efe.png",
+    "sha256": "66961bc15efeec9f322e350317cf1e6012b17d903f3b3db08f5a2537e473e3f8",
+    "bytes": 771359
+  },
+  {
+    "path": "luma-office/luma-plugin-art/rear-desk/longmama-base.5af420acfee5.webp",
+    "bytes": 592538,
+    "sha256": "5af420acfee5560c114048c55cb39ff766a2c38e1e5aff0ec778a35393718eda"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/rear-desk/longmama-base-high.2a453f8ef203.webp",
+    "bytes": 240316,
+    "sha256": "2a453f8ef203ca62e3e0e0df9500414dba3f4868330652d394720e9d1dfa4a8e"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bedroom-seated/longmama-base-side.d60573bc48d8.webp",
+    "bytes": 218508,
+    "sha256": "d60573bc48d8c5f876aea65fa66425c274ff1251ecd3d14b75b20e0e61ed23b2"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bedroom-seated/longmama-base-quarter.9f63f8d2f6de.webp",
+    "bytes": 190594,
+    "sha256": "9f63f8d2f6dedfe875b20192f748300f95035812546dd13bb279def3ca46d1da"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/office-reception/longmama-base.dd0bcd0e913d.webp",
+    "bytes": 462194,
+    "sha256": "dd0bcd0e913dd97bab8e5399eec62b6b4690c17b6b472fd6b9bec64ae36e02b8"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/room-seated/classic-green-chair-lu-mi-v1.82ae2dd3b73f.webp",
+    "bytes": 138692,
+    "sha256": "82ae2dd3b73f0339013d3ed3ed89049c7587cffbf4774c0416a3295fe1c07322"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bedroom-sleep/lu-mi-base.8ddca68601d5.png",
+    "bytes": 252670,
+    "sha256": "8ddca68601d5d8ff748ad778d4d51758e4c4821bd584f811ae0f235358463bf6"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bedroom-sleep/lu-mi-v1.f19d567ab2c9.png",
+    "bytes": 275365,
+    "sha256": "f19d567ab2c990e9b57f57f29ff7c3d6df931f19ce3dc1b5ad5e400e38e4e928"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bed-rest/jingyuniang-base.e76e94ac66ab.webp",
+    "bytes": 1050094,
+    "sha256": "e76e94ac66ab70405b39b78b0326df44aa6556ffb96ca58e1cf9c4bd506803e5"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bed-rest/jingyuniang-v1.44e789ba345e.webp",
+    "bytes": 1371870,
+    "sha256": "44e789ba345e3871b434a6d140905b002071df54f0937f97f1ed36964ff63267"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bed-rest/longmama-v1.3bd6e0e716e1.webp",
+    "bytes": 1281040,
+    "sha256": "3bd6e0e716e164dbf5feb61ac7767d7199132bf8a0b949db339d53b5cbdda424"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bed-rest/claude-base.dfe1fbfb77c8.webp",
+    "bytes": 1306892,
+    "sha256": "dfe1fbfb77c8835639418163adbfb4b66b65574c2f09a2716166b2dc7f478de4"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bed-rest/claude-v1.9c54b5cf5af5.webp",
+    "bytes": 972760,
+    "sha256": "9c54b5cf5af5c240021cea30abb23216d2ce132cc737e959513a891a8882e58d"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bed-rest/grok-v1.ca2b27d14653.webp",
+    "bytes": 1398882,
+    "sha256": "ca2b27d146531371fb7a37b8252f9c1b3bda2d0ad996b4211fd7817242950967"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bed-rest/shan-base.a4c17d699f97.webp",
+    "bytes": 979470,
+    "sha256": "a4c17d699f97d93efb1ce534c075247c5c06e66dfdb8cbd4811e22030d0ae25c"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bed-rest/shan-v1.54dba8e5f397.webp",
+    "bytes": 1179962,
+    "sha256": "54dba8e5f397b0cd089ffcab91695344cfac2008247c1c3e9f0f288658ac97ea"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bed-rest/bai-shuangming-base.4893b3ee7fd4.webp",
+    "bytes": 868174,
+    "sha256": "4893b3ee7fd463ac5abf552212d765a526f2ced495e51fd82d39af992e092432"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/bed-rest/bai-shuangming-v1.325116f0d021.webp",
+    "bytes": 1551658,
+    "sha256": "325116f0d021a27cb9aefaaff8ef5e76cb01b417a3a5f50157833dacdf3458ac"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/actor-poses/lu-mi-v1.48bb59e1b9f7.png",
+    "bytes": 3091091,
+    "sha256": "48bb59e1b9f7a0bc83b8a2dca735c15a160def0d27f3ee25f6f02535f578e2e4"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/idle-gestures/lu-mi-v1.fea2bb99068b.png",
+    "bytes": 972672,
+    "sha256": "fea2bb99068b113da1a09a7796c36f9afe984563557b606f8b69a14e5d137aac"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/pickup-variants/lu-mi-v1.1427005236db.png",
+    "bytes": 3516298,
+    "sha256": "1427005236dbd86c8aae171c496c47d1480661a8476aa25a9c4c3d8b80aefe91"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/actor-look/lu-mi-v1.93d3a99edeec.png",
+    "bytes": 819789,
+    "sha256": "93d3a99edeeca58ee5cd63646ce0f349e8751145d1f93dd87c7b229331e30c27"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/actor-look/lu-mi-v1-eyes.74014881569d.png",
+    "bytes": 683919,
+    "sha256": "74014881569d9c68c69a79d108a5c6df34f154537426bd4f57731a083021c927"
   }
 ]

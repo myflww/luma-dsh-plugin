@@ -59,6 +59,10 @@ def build():
     output.mkdir(exist_ok=True)
     for key,marks in registrations.items():
         if key in ("lu-mi-base","lu-mi-v1"):continue
+        if key=='longmama-base':
+            from historical_longmama import build as build_original_dragon
+            build_original_dragon()
+            continue
         cells=[place(im,mark) for im,mark in zip(drawings(key),marks,strict=True)]
         present,bite,ready,bow,pat_ready,pat_response=cells[4:]
         guide=[192,300]

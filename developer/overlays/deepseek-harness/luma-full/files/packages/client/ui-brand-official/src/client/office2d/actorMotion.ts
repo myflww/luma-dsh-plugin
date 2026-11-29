@@ -1,7 +1,7 @@
 export type ActorMotion = 'held' | 'landing' | 'idle'
 
 export const LANDING_MS = 400
-const PICKUP_MS = 220
+export const PICKUP_MS = 220
 // Briefly hold the neutral pose on arrival. Each actor begins breathing on a different beat.
 const MAX_IDLE_DELAY_MS = 811
 
