@@ -1,5 +1,5 @@
 {
-  "version": "0.6.10",
+  "version": "0.6.11",
   "platform": "Windows x64",
   "packageFiles": 2157,
   "artwork": {
@@ -15,20 +15,26 @@
     "inlinedImages": 60
   },
   "packageSHA256": {
-    "native-desktop/client.mjs": "425a2bb36c01cd9f10fa16ce14f3e1f3abc88078c37238c49c2edc5a8a36e556",
-    "native-desktop/server.mjs": "7bd2fa740c98d77ad5bf2526286bc1a16770e25b0c701da3a54adb68782c5123",
+    "native-desktop/client.mjs": "b4f28f73b27de7300117f65396842cdb5517a59f81ee87039a1ff1d92aa10d66",
+    "native-desktop/server.mjs": "6cd548e280902d3c6312ca98df0b2dafebed7f50c1ded39ebd0f6ed6c63fb688",
     "native-desktop/DesktopPet.exe": "ad457acab7ab131dc6312cc9c3e3e60dfab77352f55a1eda447f984bb2b3fba2",
-    "package.json": "3db046852a82cd82372589cf0276afe2d0eb8e61d11eaec13e0fa6015d34f685"
+    "package.json": "90127db42ec82aac830a2e722e7539d0e00f8695ca58ab67035a12e76099b329"
   },
   "distribution": {
     "format": "self-contained ZIP volumes",
-    "priorReleaseRequired": false
+    "priorReleaseRequired": false,
+    "volumes": 10,
+    "assets": 14,
+    "catalogSHA256": "8ed0ac00a724145044f04e25d5e036fe50cd5228573a04cc0a2ebd75287cc507",
+    "installerSHA256": "841b28ffb8f1f9c2286b61c6342e9118e5ac4e5e85eba72c875e14aea5b69920",
+    "offlineInstallAndDesktopRegistration": true
   },
   "tests": {
-    "rendererAndDomain": 350,
+    "rendererAndDomain": 366,
     "testSuites": 51,
-    "hostAndNative": 88,
+    "hostAndNative": 92,
+    "includedOptInWindowsTests": 2,
     "failures": 0,
-    "skipped": 2
+    "skipped": 0
   }
 }

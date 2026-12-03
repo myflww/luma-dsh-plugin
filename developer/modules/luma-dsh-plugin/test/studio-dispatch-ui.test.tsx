@@ -32,6 +32,56 @@ function show(state:AgentState['roles']=roles){
 beforeAll(()=>{HTMLElement.prototype.scrollTo=()=>{}})
 afterEach(()=>{cleanup();localStorage.clear();vi.unstubAllGlobals()})
 
+it('chooses a mention before sending, ignores held Enter and keeps focus through submission', async () => {
+  let finish!: (value: Response) => void
+  const requests: Record<string, unknown>[] = []
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+    if (!url.endsWith('/run')) return ok({})
+    requests.push(JSON.parse(String(init.body)))
+    return new Promise<Response>(resolve => { finish = resolve })
+  }))
+  show()
+  const input = screen.getByRole<HTMLTextAreaElement>('textbox', {name:'群消息'})
+  const enter = (options: KeyboardEventInit = {}) => fireEvent.keyDown(input, {key:'Enter', ...options})
+  input.focus()
+  const prefix = '第一行\n请问 '
+  fireEvent.change(input, {target: {value: prefix + '@' + names.shan}})
+  expect(screen.getByRole('listbox')).toBeTruthy()
+  expect(enter({shiftKey:true})).toBe(true)
+  expect(enter({isComposing:true})).toBe(true)
+  expect(enter({keyCode:229})).toBe(true)
+  expect(enter({repeat:true})).toBe(false)
+  expect(screen.getByRole('listbox')).toBeTruthy()
+  enter()
+  expect(input.value).toBe(prefix + '@' + names.shan + ' ')
+  expect(screen.queryByRole('listbox')).toBeNull()
+  enter({repeat:true})
+  expect(requests).toHaveLength(0)
+  enter()
+  expect(input.readOnly).toBe(true)
+  expect(document.activeElement).toBe(input)
+  enter()
+  expect(requests).toMatchObject([{mode:'chat', roleIds:['shan'], text:prefix + '@' + names.shan}])
+  await act(async () => finish(ok({})))
+  expect(input.value).toBe('')
+  expect(input.readOnly).toBe(false)
+  expect(document.activeElement).toBe(input)
+})
+
+it.each([{ctrlKey:true}, {metaKey:true}])('keeps explicit submit shortcuts while mention options are open (%j)', async modifier => {
+  const requests: Record<string, unknown>[] = []
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+    if (url.endsWith('/run')) requests.push(JSON.parse(String(init.body)))
+    return ok({})
+  }))
+  show()
+  const input = screen.getByRole('textbox', {name:'群消息'})
+  fireEvent.change(input, {target: {value:'请看 @' + names.shan}})
+  expect(screen.getByRole('listbox')).toBeTruthy()
+  await act(async () => { fireEvent.keyDown(input, {key:'Enter', ...modifier}) })
+  expect(requests).toMatchObject([{mode:'chat', roleIds:['shan'], text:'请看 @' + names.shan}])
+})
+
 it('restores the studio round draft after a failed submit and clears it after retry with the same request', async()=>{
   const submits:Record<string,unknown>[]=[]
   vi.stubGlobal('fetch',vi.fn(async(_url:string,init:RequestInit)=>{
@@ -164,7 +214,7 @@ it('leaves emails, IME confirmation, explicit recipients and ordinary multiline 
   expect(screen.getByRole('listbox')).toBeTruthy()
   fireEvent.keyDown(field,{key:'Escape'})
   expect(screen.queryByRole('listbox')).toBeNull()
-  expect(fireEvent.keyDown(field,{key:'Enter'})).toBe(true)
+  expect(fireEvent.keyDown(field,{key:'Enter',shiftKey:true})).toBe(true)
   openCapability('点名聊天')
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button',{name:names.shan,exact:true}))
   fireEvent.change(field,{target:{value:'@'+names.grok}})

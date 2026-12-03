@@ -21,9 +21,9 @@ npm test
 下载[最新发行版](https://github.com/myflww/luma-dsh-plugin/releases/latest)的安装器并运行 `Get-Luma-DSH.ps1 -PrepareOnly`。将生成的完整插件目录作为静态美术来源。构建程序会检查本仓库的发布美术和清单，并生成新的独立目录。
 
 ```powershell
-npm run release -- "D:\Luma-DSH\DesktopPlugin-0.6.9" "D:\Luma-Build\DesktopPlugin-0.6.10"
-py -3 check-art.py "D:\Luma-Build\DesktopPlugin-0.6.10"
-py -3 build-standalone.py "D:\Luma-Build\DesktopPlugin-0.6.10" "D:\Luma-Build\v0.6.10"
+npm run release -- "D:\Luma-DSH\DesktopPlugin-0.6.10" "D:\Luma-Build\DesktopPlugin-0.6.11"
+py -3 check-art.py "D:\Luma-Build\DesktopPlugin-0.6.11"
+py -3 build-standalone.py "D:\Luma-Build\DesktopPlugin-0.6.11" "D:\Luma-Build\v0.6.11"
 ```
 
 构建独立发行附件需要 Python 3.11 或更高版本。输出包括完整内容分卷、逐文件清单、带校验的安装器和 SHA256SUMS.txt。

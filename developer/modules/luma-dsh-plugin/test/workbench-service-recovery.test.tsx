@@ -5,7 +5,7 @@ import { MESSAGE_CHARACTERS, type MessagesRuntime, type MessagesSnapshot } from 
 import { DEFAULT_MESSAGE_PREFERENCES } from '../src/messages-settings.ts'
 
 beforeAll(() => { HTMLElement.prototype.scrollTo = () => {} })
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); localStorage.removeItem('luma.contacts.docked'); vi.useRealTimers(); vi.unstubAllGlobals() })
 
 function openDesk(owned?: readonly string[], initial?: Partial<MessagesSnapshot>) {
   const role = MESSAGE_CHARACTERS[0]!
@@ -44,6 +44,32 @@ const stateResponse = (model: string) => Response.json({ ok: true, value: {
   roles: { shan: { baseUrl: '', model, hasKey: false } }, jobs: [], memories: {}, loveHouse: { available: false, connected: false },
 } })
 const outage = () => Response.json({ ok: false, error: '员工服务连接中断' }, { status: 503 })
+
+it('sends private chat with Enter while preserving multiline drafts and IME confirmation', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => stateResponse('')))
+  const desk = openDesk()
+  await act(async () => {})
+  const input = draft()
+  const enter = (options: KeyboardEventInit = {}) => fireEvent.keyDown(input, { key: 'Enter', ...options })
+  enter()
+  expect(desk.send).not.toHaveBeenCalled()
+  fireEvent.change(input, { target: { value: '第一行' } })
+  expect(enter({ shiftKey: true })).toBe(true)
+  fireEvent.change(input, { target: { value: '第一行\n第二行' } })
+  fireEvent.compositionStart(input)
+  expect(enter()).toBe(true)
+  fireEvent.compositionEnd(input)
+  expect(enter({ isComposing: true })).toBe(true)
+  expect(enter({ keyCode: 229 })).toBe(true)
+  expect(enter({ repeat: true })).toBe(false)
+  expect(desk.send).not.toHaveBeenCalled()
+  expect(input.value).toBe('第一行\n第二行')
+  expect(enter()).toBe(false)
+  expect(desk.send.mock.calls).toEqual([['chat']])
+  enter({ ctrlKey: true })
+  enter({ metaKey: true })
+  expect(desk.send).toHaveBeenCalledTimes(3)
+})
 
 it('adds only selected Outlook headers as a removable private file, then sends it with the existing draft',async()=>{
   const sent:any[]=[], reads:string[]=[]
@@ -230,6 +256,31 @@ it('opens the studio from contacts, binds the chosen characters to a team, dispa
   expect(calls.find(call=>call.route==='deleterecord')?.data).toEqual({kind:'job',id:submitted.requestId,roomId:'room-persistent'})
 })
 
+it('keeps the selected conversation when a background room creation finishes', async () => {
+  const roleIds = ['shan','lu-mi']
+  const roles = Object.fromEntries(roleIds.map(id => [id,{model:'local'}]))
+  const room = {id:'slow-create',name:'新工作室',roleIds,createdAt:1}
+  const created = Promise.withResolvers<Response>()
+  const rooms: typeof room[] = []
+  vi.stubGlobal('fetch',vi.fn(async (url: string) => {
+    if (url.endsWith('/createroom')) return created.promise
+    return Response.json({ok:true,value:{roles,rooms,jobs:[],memories:{},loveHouse:{available:false,connected:false}}})
+  }))
+  openDesk(roleIds)
+  fireEvent.click(button('联系人'))
+  const directory = within(screen.getByRole('complementary',{name:'联系人与群聊'}))
+  fireEvent.click(await directory.findByRole('button',{name:'新建工作室'}))
+  fireEvent.click(screen.getByRole('checkbox',{name:'陆弥'}))
+  fireEvent.click(button('创建工作室'))
+  fireEvent.click(directory.getByRole('button',{name:/陆弥/}))
+  rooms.push(room)
+  await act(async () => { created.resolve(Response.json({ok:true,value:room})) })
+  expect(await directory.findByRole('button',{name:/新工作室/})).toBeTruthy()
+  expect(screen.queryByRole('textbox',{name:'群消息'})).toBeNull()
+  fireEvent.click(button('写消息'))
+  expect(document.activeElement).toBe(draft())
+})
+
 it('keeps the attachment menu open as the desktop service becomes ready', async () => {
   let finish!: (result: Response) => void
   vi.stubGlobal('fetch', () => new Promise<Response>(resolve => { finish = resolve }))
@@ -301,8 +352,7 @@ it('keeps room attachments in their own composer and sends them only to the sele
   fireEvent.change(input,{target:{files:[file]}})
   fireEvent.click(button('返回私聊'))
   expect(screen.queryByRole('button',{name:'移除 会议.md'})).toBeNull()
-  fireEvent.click(button('联系人'))
-  fireEvent.click(await screen.findByRole('button',{name:/周报小组/}))
+  fireEvent.click(within(screen.getByRole('complementary',{name:'联系人与群聊'})).getByRole('button',{name:/周报小组/}))
   expect(button('移除 会议.md')).toBeTruthy()
   fireEvent.click(screen.getByRole('button',{name:/^工作室能力，当前/}))
   fireEvent.click(button('点名聊天'))
@@ -313,16 +363,17 @@ it('keeps room attachments in their own composer and sends them only to the sele
   expect(Buffer.from(calls[0].attachments[0].data,'base64').toString()).toBe('会议议程')
 })
 
-it('switches directly between two groups through the drawer and restores each unsent draft',async()=>{
+it('keeps contacts docked when switching rooms and restores each unsent draft',async()=>{
   const ids=['shan','lu-mi']
   const roles=Object.fromEntries(ids.map(id=>[id,{model:'desk-'+id}]))
   const rooms=['第一间工作室','第二间工作室'].map((name,i)=>({id:'drawer-draft-'+i,name,roleIds:ids,createdAt:1}))
   vi.stubGlobal('fetch',vi.fn(async()=>Response.json({ok:true,value:{roles,rooms,jobs:[],memories:{},loveHouse:{available:false,connected:false}}})))
   openDesk(ids)
+  fireEvent.click(button('联系人'))
+  const directory = screen.getByRole('complementary',{name:'联系人与群聊'})
   async function enter(index:number) {
-    fireEvent.click(button('联系人'))
-    fireEvent.click(await screen.findByRole('button',{name:new RegExp(rooms[index]!.name)}))
-    expect(screen.queryByRole('dialog',{name:'联系人与群聊'})).toBeNull()
+    fireEvent.click(await within(directory).findByRole('button',{name:new RegExp(rooms[index]!.name)}))
+    expect(screen.getByRole('complementary',{name:'联系人与群聊'})).toBe(directory)
     return screen.getByRole<HTMLTextAreaElement>('textbox',{name:'群消息'})
   }
   fireEvent.change(await enter(0),{target:{value:'待核对海图'}})
@@ -331,6 +382,33 @@ it('switches directly between two groups through the drawer and restores each un
   fireEvent.change(second,{target:{value:'周五碰面'}})
   expect((await enter(0)).value).toBe('待核对海图')
   expect((await enter(1)).value).toBe('周五碰面')
+  cleanup()
+  openDesk(ids)
+  expect(screen.getByRole('complementary',{name:'联系人与群聊'})).toBeTruthy()
+  fireEvent.click(button('收起联系人'))
+  expect(document.activeElement).toBe(button('联系人'))
+  cleanup()
+  openDesk(ids)
+  expect(screen.queryByRole('complementary',{name:'联系人与群聊'})).toBeNull()
+})
+
+it('uses a temporary directory in narrow windows without losing the desktop preference', async () => {
+  const room = {id:'compact-list',name:'夜间工作室',roleIds:['shan','lu-mi'],createdAt:1}
+  const roles = Object.fromEntries(room.roleIds.map(id => [id,{model:'local'}]))
+  vi.stubGlobal('fetch',vi.fn(async () => Response.json({ok:true,value:{roles,rooms:[room],jobs:[],memories:{},loveHouse:{connected:false,available:false}}})))
+  openDesk(room.roleIds)
+  fireEvent.click(button('联系人'))
+  vi.stubGlobal('innerWidth',390)
+  fireEvent(window,new Event('resize'))
+  expect(screen.queryByRole('complementary',{name:'联系人与群聊'})).toBeNull()
+  fireEvent.click(button('联系人'))
+  const drawer=screen.getByRole('dialog',{name:'联系人与群聊'})
+  fireEvent.click(await within(drawer).findByRole('button',{name:/夜间工作室/}))
+  expect(screen.queryByRole('dialog',{name:'联系人与群聊'})).toBeNull()
+  expect(screen.getByRole('textbox',{name:'群消息'})).toBeTruthy()
+  vi.stubGlobal('innerWidth',1100)
+  fireEvent(window,new Event('resize'))
+  expect(screen.getByRole('complementary',{name:'联系人与群聊'})).toBeTruthy()
 })
 
 it('opens the bedroom task shortcut on single assignment, and an office visit returns the same employee to normal chat', async () => {
@@ -450,7 +528,7 @@ it('shows recent private messages in the contact list and keeps role settings an
   vi.stubGlobal('fetch', vi.fn(async (url:string) => Response.json({ok:true,value:url.endsWith('/memory') ? {entries:[]} : snapshot})))
   openDesk(['shan'])
   await screen.findByText('晚上见呀', { selector:'.lumaMessageBubble.is-assistant p' })
-  expect(screen.queryByRole('dialog',{name:'联系人与群聊'})).toBeNull()
+  expect(screen.queryByRole('complementary',{name:'联系人与群聊'})).toBeNull()
   fireEvent.click(button('联系人'))
   const search=screen.getByRole('searchbox',{name:'搜索联系人或群聊'})
   expect(document.activeElement).toBe(search)
@@ -487,19 +565,19 @@ it('filters active conversations by owner and room, opening the newest active to
   ]
   const state = {rooms,jobs,roles:{shan:{model:'local'},'lu-mi':{model:'local'}},memories:{},loveHouse:{available:false,connected:false}}
   vi.stubGlobal('fetch',vi.fn(async()=>Response.json({ok:true,value:state})))
-  openDesk(roleIds)
-  const directory = () => within(screen.getByRole('dialog',{name:'联系人与群聊'}))
+  openDesk(roleIds,{preferences:{...DEFAULT_MESSAGE_PREFERENCES,drafts:{'lu-mi':'留给陆弥的草稿'}}})
+  const directory = () => within(screen.getByRole('complementary',{name:'联系人与群聊'}))
   fireEvent.click(button('联系人'))
-  await directory().findByText('执行中 · 较新的后台任务')
+  expect((await directory().findByTitle('草稿')).textContent).toContain('留给陆弥的草稿')
   fireEvent.click(directory().getByRole('button',{name:/陆弥/}))
   expect(screen.getByText('已交付',{selector:'.lumaDeskRequest'})).toBeTruthy()
-  fireEvent.click(button('联系人'))
   fireEvent.click(directory().getByRole('button',{name:/进行中.*2/}))
+  expect(directory().getByText('执行中 · 较新的后台任务')).toBeTruthy()
+  expect(directory().queryByTitle('草稿')).toBeNull()
   expect(directory().queryByRole('button',{name:/端木嫣/})).toBeNull()
   expect(directory().queryByText('其他组')).toBeNull()
   fireEvent.click(directory().getByRole('button',{name:/校对组/}))
   expect(screen.getByRole('textbox',{name:'群消息'})).toBeTruthy()
-  fireEvent.click(button('联系人'))
   const search = directory().getByRole('searchbox')
   fireEvent.change(search,{target:{value:'陆弥'}})
   expect(directory().queryByRole('button',{name:/校对组/})).toBeNull()
@@ -514,7 +592,7 @@ it('links a known running native session even when a local topic was selected', 
   vi.stubGlobal('fetch',vi.fn(async()=>Response.json({ok:true,value:state})))
   openDesk(['shan','lu-mi'], {sessionId:'session-shan' as never,running:true,messages:[{id:'m',role:'user',text:'原生对话内容'}]})
   await screen.findByText('上次私聊',{selector:'.lumaDeskRequest'})
-  const directory = () => within(screen.getByRole('dialog',{name:'联系人与群聊'}))
+  const directory = () => within(screen.getByRole('complementary',{name:'联系人与群聊'}))
   fireEvent.click(button('联系人'))
   fireEvent.click(directory().getByRole('button',{name:/进行中.*1/}))
   expect(directory().queryByRole('button',{name:/陆弥/})).toBeNull()
