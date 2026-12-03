@@ -46,3 +46,33 @@ it('indexes individual turns including those between visible ticks and focuses t
   expect(scrollTo).toHaveBeenCalled()
   expect(document.activeElement?.getAttribute('data-turn-key')).toBe('turn-7')
 })
+
+it('finds literal text inside a single streaming reply and jumps to the matching message', async () => {
+  const scrollTo = vi.fn()
+  function Log({scope, reply}: {scope:string; reply:string}) {
+    const ref = useRef<HTMLDivElement>(null)
+    return <TranscriptFrame scope={scope} scroll={ref}><div ref={node=>{ref.current=node;if(node)node.scrollTo=scrollTo}}>
+      <button type="button">ignore [A+B]</button>
+      <p data-transcript-author="鲸鱼娘">{reply}</p>
+    </div></TranscriptFrame>
+  }
+  const view = render(<Log scope="one" reply="正在整理"/>)
+  const directory = await screen.findByRole('button',{name:'对话目录'})
+  fireEvent.click(directory)
+  const input = screen.getByRole('searchbox',{name:'搜索当前对话正文'})
+  expect(document.activeElement).toBe(input)
+  fireEvent.change(input,{target:{value:'[a+b]'}})
+  expect(screen.getByText('已加载的消息中没有匹配项')).toBeTruthy()
+  view.rerender(<Log scope="one" reply={'前文'.repeat(40)+'版本 [A+B] 已确认'}/>)
+  const match = await screen.findByRole('button',{name:/鲸鱼娘.*版本.*已确认/})
+  expect(match.querySelector('mark')?.textContent).toBe('[A+B]')
+  fireEvent.click(match)
+  expect(scrollTo).toHaveBeenCalledOnce()
+  expect(document.activeElement?.getAttribute('data-transcript-author')).toBe('鲸鱼娘')
+  fireEvent.click(directory)
+  fireEvent.change(screen.getByRole('searchbox'),{target:{value:'版本'}})
+  view.rerender(<Log scope="two" reply="新的对话"/>)
+  await waitFor(()=>expect(screen.queryByRole('searchbox')).toBeNull())
+  fireEvent.click(directory)
+  expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('')
+})

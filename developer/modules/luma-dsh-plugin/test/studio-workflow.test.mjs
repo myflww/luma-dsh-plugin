@@ -12,6 +12,17 @@ import {deliverableFolder} from '../src/host/job-deletion.ts'
 import {precedingRoomSpeakers,roomChatPlan} from '../src/client/room-speakers.ts'
 import {repeatedRoomChat} from '../src/host/room-chat-repeat.ts'
 import {defaultContactProfile} from '../src/shared/contact-profile.ts'
+import {parseStudioPlan} from '../src/shared/studio-workflow.ts'
+
+test('routes only bounded assignments for room members and preserves a readable fallback', () => {
+  const valid = {task:'核价',deliverable:'报价表'}
+  const rows = {shan:valid, grok:{task:'x'.repeat(401),deliverable:'附件'}, unknown:valid}
+  const answer = '先整理报价。\r\nLUMA_PLAN ' + JSON.stringify(rows)
+  assert.deepEqual(parseStudioPlan(answer,['shan','grok']), {output:'先整理报价。', assignments:{shan:valid}})
+  assert.deepEqual(parseStudioPlan('按报价表复核。\nLUMA_PLAN {', ['shan']), {output:'按报价表复核。'})
+  assert.throws(() => parseStudioPlan('LUMA_PLAN {}',['shan']), /分工/)
+  assert.match(parseStudioPlan('LUMA_PLAN ' + JSON.stringify(rows),['shan']).output, /核价.*报价表/)
+})
 
 async function listen(t,handler) {
   const server=createServer(handler).listen(0,'127.0.0.1')
@@ -226,7 +237,7 @@ test('a studio dispatches concurrent role-bound workers, routes peer requests, r
     for await(const chunk of req) raw+=chunk
     const {messages,model}=JSON.parse(raw)
     const system=messages[0].content
-    const phase=system.includes('你在执行自己的并行子任务')?'work':system.includes('点名向你协查')?'assist':system.includes('逐一核对成员')?'review':system.includes('按成员标识')?'plan':'solo'
+    const phase=system.includes('你在执行自己的并行子任务')?'work':system.includes('点名向你协查')?'assist':system.includes('逐一核对成员')?'review':system.includes('LUMA_PLAN')?'plan':'solo'
     calls.push({model,phase,messages})
     if (phase==='work') await barrier
     const output=phase==='work' && model==='shan'
@@ -311,6 +322,67 @@ test('a studio dispatches concurrent role-bound workers, routes peer requests, r
   assert.doesNotMatch(latest,/整理这一版目录|PUBLIC-PEER-CHECK|PRIVATE-SHAN-ONLY/)
 })
 
+test('a dispatch preserves user assignments and routes the coordinator plan by role, including after an identical retry',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'luma-round-assignments-'))
+  let desk=createAgentWork(root)
+  t.after(async()=>{desk.dispose();await rm(root,{recursive:true,force:true})})
+  const calls=[]
+  const roleIds=['shan','lu-mi']
+  const planned={shan:{task:'收集订单',deliverable:'订单摘要'},'lu-mi':{task:'检查小数位',deliverable:'核对表'}}
+  const requested={shan:{task:'',deliverable:'一页摘要'},'lu-mi':{task:'核对账面余额',deliverable:''}}
+  const effective={shan:{task:'收集订单',deliverable:'一页摘要'},'lu-mi':{task:'核对账面余额',deliverable:'核对表'}}
+  // The model's routing line and the final sentence occur past the earlier-step excerpt.
+  const planText='计划说明。'.repeat(2500)+'只在末尾的计划细节'
+  const endpoint=await listen(t,async(req,res)=>{
+    let raw=''
+    for await(const chunk of req) raw+=chunk
+    const {model,messages}=JSON.parse(raw)
+    const system=messages[0].content
+    const data=JSON.parse(messages[1].content.split('\n').at(-1))
+    const phase=system.includes('LUMA_PLAN')?'plan':system.includes('点名向你协查')?'assist':system.includes('自己的并行子任务')?'work':'review'
+    calls.push({model,phase,data})
+    const content=phase==='plan' ? planText+'\nLUMA_PLAN '+JSON.stringify(planned)
+      : phase==='work' && model==='shan' ? '摘要完成。\nLUMA_HANDOFF {"to":"lu-mi","task":"确认总额"}' : '已核实该项。'
+    res.setHeader('content-type','application/json')
+    res.end(JSON.stringify({choices:[{message:{content}}]}))
+  })
+  for(const roleId of roleIds) await desk.call('configure',{roleId,model:roleId,baseUrl:endpoint})
+  const room=await desk.call('createroom',{requestId:'accounting',name:'核对组',roleIds,workflow:'studio',duties:{shan:'收集资料'}})
+  const request={requestId:'closing',mode:'team',workflow:'studio',roleIds,topic:room.id,text:'核对本期数据。',
+    roundAssignments:{'lu-mi':{task:' 核对账面余额 '},shan:{deliverable:'一页摘要'}}}
+  for(const invalid of [
+    {roundAssignments:{grok:{task:'别组成员'}}}, {roundAssignments:null}, {roundAssignments:[]},
+    {roundAssignments:{shan:{task:null}}}, {roundAssignments:{shan:{deliverable:'a'.repeat(401)}}},
+    {roundAssignments:{shan:{task:'核对',target:'桌面'}}}, {plannedAssignments:planned},
+    {mode:'chat',roleIds:['shan'],workflow:undefined}, {mode:'task',roleIds:['shan'],workflow:undefined},
+    {workflow:'relay'}, {topic:'non-room'}, {roleIds:['lu-mi','shan']},
+  ]) await assert.rejects(desk.call('run',{...request,...invalid}))
+  assert.equal((await desk.call('state',{})).jobs.length,0)
+  await desk.call('run',request)
+  const job=await until(async()=>{const j=(await desk.call('state',{})).jobs[0];return j?.status==='done' && j})
+  assert.deepEqual(job.roundAssignments,requested)
+  assert.deepEqual(job.plannedAssignments,planned)
+  assert.equal(job.steps[0].output,planText)
+  const contextFor=(phase,member)=>calls.find(call=>call.phase===phase && call.model===member).data.context
+  assert.deepEqual(contextFor('plan','shan').roundAssignments,requested)
+  for(const id of roleIds) assert.deepEqual(contextFor('work',id).myRoundAssignment,effective[id])
+  assert.equal(contextFor('work','shan').myAssignment,'收集资料')
+  assert.deepEqual(contextFor('assist','lu-mi').myRoundAssignment,effective['lu-mi'])
+  assert.deepEqual(contextFor('review','shan').roundAssignments,effective)
+  for(const call of calls.filter(call=>call.phase==='work')) {
+    assert.equal(call.data.earlier[0].output.length,12000)
+    assert.ok(!call.data.earlier[0].output.includes('只在末尾的计划细节'))
+  }
+  assert.equal(calls.length,5)
+  await assert.rejects(desk.call('run',{...request,roundAssignments:{shan:{task:'新的要求'}}}),/编号/)
+  desk.dispose()
+  desk=createAgentWork(root)
+  const recovered=await desk.call('run',{...request,roundAssignments:requested})
+  assert.equal(recovered.status,'done')
+  assert.deepEqual(recovered.plannedAssignments,planned)
+  assert.equal(calls.length,5)
+})
+
 test('failed parallel work preserves successful contributions and skips synthesis',async t=>{
   const root=await mkdtemp(join(tmpdir(),'luma-studio-failure-')), seen=[]
   const desk=createAgentWork(root)
@@ -326,9 +398,14 @@ test('failed parallel work preserves successful contributions and skips synthesi
   const roleIds=['shan','lu-mi']
   for (const roleId of roleIds) await desk.call('configure',{roleId,model:roleId,baseUrl:endpoint})
   const room=await desk.call('createroom',{name:'测试组',workflow:'studio',roleIds,requestId:'test'})
-  await desk.call('run',{requestId:'failed-turn',topic:room.id,roleIds,mode:'team',text:'分工'})
+  await desk.call('run',{requestId:'failed-turn',topic:room.id,roleIds,mode:'team',text:'分工',roundAssignments:{shan:{deliverable:'简报'}}})
   const job=await until(async()=>{const j=(await desk.call('state',{})).jobs[0];return j.status==='failed' && j})
   assert.deepEqual(job.steps.map(s=>s.status),['done','done','failed','cancelled'])
   assert.equal(seen.length,3)
   assert.equal(job.steps[1].output,'可保留的成果')
+  assert.equal(job.plannedAssignments,undefined)
+  const workerContext=JSON.parse(seen[1].messages[1].content.split('\n').at(-1))
+  assert.equal(workerContext.earlier[0].output,'可保留的成果')
+  const worker=seen.slice(1).find(call=>call.model==='shan')
+  assert.deepEqual(JSON.parse(worker.messages[1].content.split('\n').at(-1)).context.myRoundAssignment,{task:'',deliverable:'简报'})
 })

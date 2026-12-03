@@ -1,0 +1,15 @@
+.lumaRoomComposer .lumaComposerDock { position:relative; }
+.lumaRoomComposer .lumaComposerDock > .lumaRoomMentionList {
+  display:block;
+  position:absolute; bottom:calc(100% + 5px); left:0; z-index:6;
+  box-sizing:border-box; width:min(220px,100%); max-height:min(210px,35vh); overflow:auto;
+  padding:4px; border:1px solid var(--luma-line); border-radius:10px; background:var(--luma-surface);
+  box-shadow:0 4px 16px #163c451f;
+}
+.lumaRoomMentionList button[role=option] {
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:4px; width:100%; padding:7px 10px;
+  border:0; border-radius:6px; text-align:left; overflow-wrap:anywhere; background:transparent; color:var(--contact-ink);
+}
+.lumaRoomMentionList button[aria-selected=true], .lumaRoomMentionList button:hover {
+  color:var(--contact-accent); background:var(--luma-accent-soft);
+}

@@ -1,10 +1,10 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { RoomConversation } from '../src/client/WorkRooms.tsx'
 import { ReplyToolsProvider } from '../src/client/ReplyTools.tsx'
 import { MESSAGE_CHARACTERS, type MessagesSnapshot } from '../src/client/messages-runtime.ts'
 import { DEFAULT_MESSAGE_PREFERENCES } from '../src/messages-settings.ts'
-import type { AgentState, WorkRoom } from '../src/client/agent-desk-api.ts'
+import type { AgentJob, AgentState, WorkRoom } from '../src/client/agent-desk-api.ts'
 
 const ids=['shan','lu-mi','jingyuniang','grok']
 const room:WorkRoom={id:'round-dispatch-ui',name:'海岸设计室',roleIds:ids,createdAt:1,workflow:'studio'}
@@ -31,6 +31,158 @@ function show(state:AgentState['roles']=roles){
 }
 beforeAll(()=>{HTMLElement.prototype.scrollTo=()=>{}})
 afterEach(()=>{cleanup();localStorage.clear();vi.unstubAllGlobals()})
+
+it('restores the studio round draft after a failed submit and clears it after retry with the same request', async()=>{
+  const submits:Record<string,unknown>[]=[]
+  vi.stubGlobal('fetch',vi.fn(async(_url:string,init:RequestInit)=>{
+    submits.push(JSON.parse(String(init.body)))
+    return submits.length===1 ? Response.json({ok:false,error:'稍后重试'},{status:503}) : ok({})
+  }))
+  const view=show()
+  openCapability('全员分工')
+  fireEvent.click(screen.getByText('本轮分工'))
+  const task=()=>screen.getByRole<HTMLTextAreaElement>('textbox',{name:names['lu-mi']+'的本轮子任务'})
+  expect(task().maxLength).toBe(400)
+  fireEvent.change(task(),{target:{value:'整理图例'}})
+  fireEvent.change(screen.getByRole('textbox',{name:names.shan+'的本轮预期交付'}),{target:{value:'  终稿  '}})
+  fireEvent.change(screen.getByRole('textbox',{name:'群消息'}),{target:{value:'制作海图'}})
+  openCapability('全员接力')
+  expect(screen.queryByText('本轮分工')).toBeNull()
+  openCapability('全员分工')
+  fireEvent.click(screen.getByRole('button',{name:'发送到群'}))
+  await screen.findByText('稍后重试')
+  expect(submits[0]).toMatchObject({workflow:'studio',mode:'team',roundAssignments:{
+    'lu-mi':{task:'整理图例',deliverable:''}, shan:{task:'',deliverable:'终稿'}
+  }})
+  view.unmount()
+  show()
+  fireEvent.click(screen.getByText('本轮分工'))
+  expect(task().value).toBe('整理图例')
+  fireEvent.click(screen.getByRole('button',{name:'发送到群'}))
+  await waitFor(()=>expect(task().value).toBe(''))
+  expect(submits[1]).toEqual(submits[0])
+  expect(JSON.parse(localStorage.getItem('luma.room.draft.'+room.id)!)).not.toHaveProperty('roundAssignments')
+})
+
+it('keeps studio assignments out of relay requests even when the draft was edited in studio mode',async()=>{
+  const submits:Record<string,unknown>[]=[]
+  vi.stubGlobal('fetch',vi.fn(async(_url:string,init:RequestInit)=>{submits.push(JSON.parse(String(init.body)));return ok({})}))
+  show()
+  openCapability('全员分工')
+  fireEvent.click(screen.getByText('本轮分工'))
+  fireEvent.change(screen.getByRole('textbox',{name:names.grok+'的本轮子任务'}),{target:{value:'仅用于并行分工'}})
+  openCapability('全员接力')
+  fireEvent.change(screen.getByRole('textbox',{name:'群消息'}),{target:{value:'请接力校稿'}})
+  fireEvent.click(screen.getByRole('button',{name:'发送到群'}))
+  await waitFor(()=>expect(submits).toHaveLength(1))
+  expect(submits[0]).toMatchObject({mode:'team',workflow:'relay'})
+  expect(submits[0]).not.toHaveProperty('roundAssignments')
+  openCapability('全员分工')
+  fireEvent.click(screen.getByText('本轮分工'))
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox',{name:names.grok+'的本轮子任务'}).value).toBe('仅用于并行分工')
+})
+
+it('shows default duties in a read-only studio and safely restores partial draft fields',()=>{
+  localStorage.setItem('luma.room.draft.'+room.id,JSON.stringify({text:'制作海图',target:'@studio',requestId:'',
+    roundAssignments:{'lu-mi':{task:'校'.repeat(408),deliverable:22},ghost:{task:'旧成员',deliverable:''}}}))
+  render(<RoomConversation room={{...room,duties:{'lu-mi':'负责地图校验'}}} names={names}
+    state={{roles,memories:{},jobs:[],loveHouse:{available:false,connected:false}}}
+    snapshot={{...snapshot,writable:false}} files={[]} refresh={async()=>{}} close={()=>{}} changeFiles={()=>{}}/>)
+  fireEvent.click(screen.getByText('本轮分工'))
+  expect(screen.getByText('默认职责 · 负责地图校验')).toBeTruthy()
+  const input=screen.getByRole<HTMLTextAreaElement>('textbox',{name:names['lu-mi']+'的本轮子任务'})
+  expect(input.matches(':disabled')).toBe(true)
+  expect(input.value.length).toBe(400)
+  expect(screen.queryByDisplayValue('旧成员')).toBeNull()
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox',{name:names['lu-mi']+'的本轮预期交付'}).value).toBe('')
+})
+
+it('shows actual steps and merges requested and planned fields without losing older studio records',()=>{
+  const step=(roleId:string,phase:NonNullable<AgentJob['steps'][number]['phase']>,status:AgentJob['status'])=>({roleId,phase,status,output:''})
+  const job:AgentJob={id:'mapped',topic:room.id,text:'核对交付',mode:'team',workflow:'studio',roleIds:ids,status:'running',createdAt:12,
+    steps:[step('shan','plan','done'),step('lu-mi','work','failed'),step('grok','verify','running'),step('shan','review','queued')],
+    roundAssignments:{'lu-mi':{task:'手写校对任务',deliverable:''}},
+    plannedAssignments:{'lu-mi':{task:'模型建议',deliverable:'差异表'}}}
+  const older:AgentJob={...job,id:'older',steps:[step('shan','review','done')],createdAt:1,status:'done'}
+  delete older.roundAssignments
+  delete older.plannedAssignments
+  localStorage.setItem('luma.room.draft.'+room.id,JSON.stringify({text:'核对交付',requestId:'mapped',target:'@studio',
+    pendingSpeakers:ids,roundAssignments:job.roundAssignments}))
+  render(<RoomConversation room={room} names={names} state={{roles,memories:{},jobs:[older,job],loveHouse:{available:false,connected:false}}}
+    snapshot={snapshot} files={[]} refresh={async()=>{}} close={()=>{}} changeFiles={()=>{}}/>)
+  const details=screen.getAllByText('本轮分工与进度',{selector:'summary'})
+  expect(details).toHaveLength(2)
+  fireEvent.click(details[1]!)
+  const table=within(details[1]!.closest('details')!).getByRole('table',{name:'本轮分工与进度'})
+  const row=(id:string)=>within(table).getByRole('rowheader',{name:names[id]}).closest('tr')!.textContent
+  expect(row('lu-mi')).toContain('手写校对任务差异表并行处理 · 失败')
+  expect(row('shan')).toContain('分派任务 · 完成汇总交付 · 等待')
+  expect(row('grok')).toContain('独立复核 · 进行中')
+  expect(row('jingyuniang')).toContain('暂无步骤')
+  expect(within(table).queryByText('模型建议')).toBeNull()
+  expect(JSON.parse(localStorage.getItem('luma.room.draft.'+room.id)!)).not.toHaveProperty('roundAssignments')
+})
+
+it('completes multiple members by original name or nickname and sends attachments only to those members',async()=>{
+  const submits:Record<string,unknown>[]=[]
+  vi.stubGlobal('fetch',vi.fn(async(url:string,init:RequestInit)=>{
+    if(url.endsWith('/run'))submits.push(JSON.parse(String(init.body)))
+    return ok({})
+  }))
+  const labels={...names,'lu-mi':'小陆',grok:'小陆'}
+  render(<RoomConversation room={room} names={labels} state={{roles,memories:{},jobs:[],loveHouse:{available:false,connected:false}}}
+    snapshot={snapshot} files={[new File(['草图'],'草图.txt',{type:'text/plain'})]} refresh={async()=>{}} close={()=>{}} changeFiles={()=>{}}/>)
+  const field=screen.getByRole<HTMLTextAreaElement>('textbox',{name:'群消息'})
+  fireEvent.change(field,{target:{value:'请看 ＠'+names['lu-mi']}})
+  fireEvent.keyDown(field,{key:'Enter'})
+  expect(field.value).toBe('请看 @小陆 ')
+  fireEvent.change(field,{target:{value:field.value+'@小'}})
+  const list=screen.getByRole('listbox',{name:'点名工作室成员'})
+  expect(within(list).getAllByRole('option')).toHaveLength(2)
+  fireEvent.keyDown(field,{key:'ArrowDown'})
+  const option=within(list).getByRole('option',{selected:true})
+  expect(option.textContent).toContain(names.grok)
+  expect(field.getAttribute('aria-activedescendant')).toBe(option.id)
+  fireEvent.click(option)
+  expect(field.value).toBe('请看 @小陆 @'+names.grok+' ')
+  expect(submits).toHaveLength(0)
+  fireEvent.click(screen.getByRole('button',{name:'发送到群'}))
+  await waitFor(()=>expect(submits[0]).toMatchObject({roleIds:['lu-mi','grok'],mode:'chat',attachments:[{name:'草图.txt'}]}))
+})
+
+it('leaves emails, IME confirmation, explicit recipients and ordinary multiline input alone',()=>{
+  show()
+  const field=screen.getByRole<HTMLTextAreaElement>('textbox',{name:'群消息'})
+  fireEvent.change(field,{target:{value:'hi@example'}})
+  expect(screen.queryByRole('listbox')).toBeNull()
+  fireEvent.change(field,{target:{value:'@'}})
+  fireEvent.compositionStart(field)
+  fireEvent.keyDown(field,{key:'Enter'})
+  expect(field.value).toBe('@')
+  expect(screen.queryByRole('listbox')).toBeNull()
+  fireEvent.compositionEnd(field)
+  expect(screen.getByRole('listbox')).toBeTruthy()
+  fireEvent.keyDown(field,{key:'Escape'})
+  expect(screen.queryByRole('listbox')).toBeNull()
+  expect(fireEvent.keyDown(field,{key:'Enter'})).toBe(true)
+  openCapability('点名聊天')
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button',{name:names.shan,exact:true}))
+  fireEvent.change(field,{target:{value:'@'+names.grok}})
+  expect(screen.queryByRole('listbox')).toBeNull()
+})
+
+it('inserts a mention at the current caret while preserving the rest of a multiline draft',()=>{
+  show()
+  const field=screen.getByRole<HTMLTextAreaElement>('textbox',{name:'群消息'})
+  const prefix='初稿\n请 @'
+  const suffix='检查第二段'
+  fireEvent.change(field,{target:{value:prefix+suffix,selectionStart:prefix.length,selectionEnd:prefix.length}})
+  fireEvent.click(screen.getByRole('option',{name:names['lu-mi'],exact:true}))
+  const inserted=prefix+names['lu-mi']+' '
+  expect(field.value).toBe(inserted+suffix)
+  expect(field.selectionStart).toBe(inserted.length)
+  expect(field.selectionEnd).toBe(inserted.length)
+})
 
 it('keeps feedback for an original reply separate from that same speaker answering a colleague',()=>{
   const steps=['shan','lu-mi','shan'].map((roleId,i)=>({roleId,status:'done' as const,output:'公开回复 '+i}))

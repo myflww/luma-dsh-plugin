@@ -1,6 +1,6 @@
 import type { AttachmentInfo } from '../shared/chat-attachments.ts'
 import type { LifeLetter } from '../shared/companion-life.ts'
-import type { PeerRequest, StudioPhase, TeamWorkflow } from '../shared/studio-workflow.ts'
+import type { PeerRequest, RoundAssignments, StudioPhase, TeamWorkflow } from '../shared/studio-workflow.ts'
 import type { StudioReceipt, StudioReview } from '../shared/studio-verification.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -16,6 +16,8 @@ export interface AgentJob {
   status: JobStatus
   steps: { roleId: string; model?:string; status: JobStatus; output: string; phase?: StudioPhase; activity?: string; handoff?:PeerRequest;desktopReceipt?:StudioReceipt;desktopReview?:StudioReview[];reviewedReceiptIds?:string[] }[]
   workflow?: TeamWorkflow
+  roundAssignments?: RoundAssignments
+  plannedAssignments?: RoundAssignments
   roomRequired?: number
   reviewerId?:string
   desktopTargets?: Record<string,string>

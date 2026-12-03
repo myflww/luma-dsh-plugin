@@ -24,11 +24,11 @@ export function JobCard({ job, names, skins, canWrite, cancel, onManage }: {
     <header><strong>{jobName[job.mode]}</strong><time>{new Date(job.createdAt).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
       <span data-status={job.status}>{statusText[job.status]}</span>
       {canWrite && inProgress(job.status) && <button type="button" onClick={cancel}>取消</button>}</header>
-    <p className="lumaDeskRequest">{job.text}</p>
+    <p className="lumaDeskRequest" data-transcript-author="任务要求">{job.text}</p>
     <AttachmentNames items={job.attachments}/>
     <ol>{job.steps.map((step, index) => <li key={step.roleId}><EmployeeFace id={step.roleId} skin={skins[step.roleId]} />
       <div><header><strong>{names[step.roleId] ?? step.roleId}</strong>{job.mode === 'team' && <span>第 {index + 1} 棒</span>}
-        <small>{statusText[step.status]}</small></header>{step.output && <p>{step.output}</p>}
+        <small>{statusText[step.status]}</small></header>{step.output && <p data-transcript-author={names[step.roleId] ?? step.roleId}>{step.output}</p>}
         {step.status==='done' && step.output && <ReplyTools id={replyKey('job',job.id,step.roleId,step.phase ?? 'relay')} author={names[step.roleId] ?? step.roleId} text={step.output} extras={<><ManageRecordButton onClick={onManage}/>{canWrite && <CloudOfficeLauncher roleId={step.roleId} name={names[step.roleId] ?? step.roleId} initialText={step.output}/>}</>}/>}</div></li>)}</ol>
     {job.error && <p role="alert" className="lumaDeskError">{job.error}</p>}
     {!job.steps.some(step=>step.status==='done'&&step.output) && <ManageRecordButton onClick={onManage}/>}

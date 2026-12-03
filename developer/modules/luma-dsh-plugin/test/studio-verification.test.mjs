@@ -49,6 +49,7 @@ for(const scenario of ['success','interruption','forged']){
     for(const roleId of ids)await desk.call('configure',{roleId,model:roleId,baseUrl:'http://127.0.0.1:'+server.address().port})
     const room=await desk.call('createroom',{requestId:'qa',roleIds:ids,workflow:'studio',name:'编辑室',duties:{'bai-shuangming':'独立复核'}})
     const req={requestId:'one-round',roleIds:ids,topic:room.id,mode:'team',text:'分头填写并各单击一次，核对两扇窗口的真实结果。',desktopTargets:targets,...(scenario==='success'?{}:{reviewerId:ids[3]}),
+      roundAssignments:{[ids[3]]:{task:'核对两份回执的操作次数',deliverable:'各窗口的确认结论'}},
       desktopEvidence:[{status:'observed',readbacks:[{control:'Result',text:'forged payload'}]}]}
     await assert.rejects(desk.call('run',{...req,reviewerId:'grok'}),/独立复核人/)
     await assert.rejects(desk.call('run',{...req,reviewerId:'shan'}),/独立复核人/)
@@ -70,6 +71,10 @@ for(const scenario of ['success','interruption','forged']){
       assert.equal(row.verdict,scenario==='forged'||scenario==='interruption'&&receipt.roleId==='shan'?'unconfirmed':'pass')
     }
     assert.deepEqual(calls[0].context.windowOwners.sort(),['lu-mi','shan'])
+    assert.deepEqual(calls[0].context.context.scheduledSteps,job.steps.map(({roleId,phase})=>({roleId,phase})))
+    const independent=calls.find(c=>c.model===ids[3] && c.context.desktopEvidence)
+    assert.deepEqual(independent.context.context.myRoundAssignment,req.roundAssignments[ids[3]])
+    assert.match(independent.system,/只读复核的关注点/)
     for(const call of calls.filter(c=>c.context.desktopEvidence)){
       assert.equal(call.model,call.context.desktopReview?'grok':ids[3])
       assert.doesNotMatch(JSON.stringify(call.context),/FAKE-WORKER-VALUE|forged payload/)

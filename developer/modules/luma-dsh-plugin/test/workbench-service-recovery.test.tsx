@@ -7,14 +7,23 @@ import { DEFAULT_MESSAGE_PREFERENCES } from '../src/messages-settings.ts'
 beforeAll(() => { HTMLElement.prototype.scrollTo = () => {} })
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
 
-function openDesk(owned?: readonly string[]) {
+function openDesk(owned?: readonly string[], initial?: Partial<MessagesSnapshot>) {
   const role = MESSAGE_CHARACTERS[0]!
   let snapshot: MessagesSnapshot = { preferences: DEFAULT_MESSAGE_PREFERENCES, roleId: role.id, profile: role.profile,
-    topics: [], messages: [], writable: true, pending: false, running: false, attention: false, hasMore: false, loading: false }
+    topics: [], messages: [], writable: true, pending: false, running: false, attention: false, hasMore: false, loading: false, ...initial }
   const listeners = new Set<() => void>()
   const send = vi.fn(), newTopic = vi.fn()
   const runtime = { getSnapshot: () => snapshot, send, newTopic,
     subscribe(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener) },
+    selectRole(id: string) {
+      const next = MESSAGE_CHARACTERS.find(character => character.id === id)
+      if (!next) return false
+      if (id !== snapshot.roleId) {
+        snapshot = { ...snapshot, roleId: id, profile: next.profile, running: false, sessionId: undefined, messages: [] }
+        for (const listener of listeners) listener()
+      }
+      return true
+    },
     setDraft(text: string) {
       snapshot = { ...snapshot, preferences: { ...snapshot.preferences, drafts: { [role.id]: text } } }
       for (const listener of listeners) listener()
@@ -459,4 +468,56 @@ it('shows recent private messages in the contact list and keeps role settings an
   fireEvent.click(button('关闭记忆库'))
   fireEvent.click(button('更多聊天操作'))
   expect(button('邀请伙伴组群')).toBeTruthy()
+})
+
+it('filters active conversations by owner and room, opening the newest active topic instead of the last finished topic', async () => {
+  const roleIds = ['shan', 'lu-mi']
+  const rooms = [
+    {id:'team',name:'校对组',roleIds,createdAt:1},
+    {id:'hidden',name:'其他组',roleIds:['shan','grok'],createdAt:1},
+  ]
+  const job = (id:string, topic:string, owner:string, status:string, createdAt:number) =>
+    ({id,topic,roleIds:[owner],status,createdAt,mode:'task',text:id,steps:[]})
+  const jobs = [
+    job('正在校对','team','shan','running',7),
+    job('较新的后台任务','background','lu-mi','running',5),
+    job('较早的后台任务','earlier','lu-mi','queued',3),
+    job('已交付','finished','lu-mi','done',9),
+    job('不可见的任务','hidden','shan','running',10),
+  ]
+  const state = {rooms,jobs,roles:{shan:{model:'local'},'lu-mi':{model:'local'}},memories:{},loveHouse:{available:false,connected:false}}
+  vi.stubGlobal('fetch',vi.fn(async()=>Response.json({ok:true,value:state})))
+  openDesk(roleIds)
+  const directory = () => within(screen.getByRole('dialog',{name:'联系人与群聊'}))
+  fireEvent.click(button('联系人'))
+  await directory().findByText('执行中 · 较新的后台任务')
+  fireEvent.click(directory().getByRole('button',{name:/陆弥/}))
+  expect(screen.getByText('已交付',{selector:'.lumaDeskRequest'})).toBeTruthy()
+  fireEvent.click(button('联系人'))
+  fireEvent.click(directory().getByRole('button',{name:/进行中.*2/}))
+  expect(directory().queryByRole('button',{name:/端木嫣/})).toBeNull()
+  expect(directory().queryByText('其他组')).toBeNull()
+  fireEvent.click(directory().getByRole('button',{name:/校对组/}))
+  expect(screen.getByRole('textbox',{name:'群消息'})).toBeTruthy()
+  fireEvent.click(button('联系人'))
+  const search = directory().getByRole('searchbox')
+  fireEvent.change(search,{target:{value:'陆弥'}})
+  expect(directory().queryByRole('button',{name:/校对组/})).toBeNull()
+  fireEvent.click(directory().getByRole('button',{name:/陆弥/}))
+  expect(screen.getByText('较新的后台任务',{selector:'.lumaDeskRequest'})).toBeTruthy()
+  expect(screen.queryByText('较早的后台任务',{selector:'.lumaDeskRequest'})).toBeNull()
+})
+
+it('links a known running native session even when a local topic was selected', async () => {
+  const state = {rooms:[],jobs:[{id:'local',topic:'local',roleIds:['shan'],status:'done',createdAt:3,mode:'task',text:'上次私聊',steps:[]}],
+    roles:{shan:{model:'local'}},memories:{},loveHouse:{available:false,connected:false}}
+  vi.stubGlobal('fetch',vi.fn(async()=>Response.json({ok:true,value:state})))
+  openDesk(['shan','lu-mi'], {sessionId:'session-shan' as never,running:true,messages:[{id:'m',role:'user',text:'原生对话内容'}]})
+  await screen.findByText('上次私聊',{selector:'.lumaDeskRequest'})
+  const directory = () => within(screen.getByRole('dialog',{name:'联系人与群聊'}))
+  fireEvent.click(button('联系人'))
+  fireEvent.click(directory().getByRole('button',{name:/进行中.*1/}))
+  expect(directory().queryByRole('button',{name:/陆弥/})).toBeNull()
+  fireEvent.click(directory().getByRole('button',{name:/DSH 正在回复/}))
+  expect(screen.getByText('原生对话内容',{selector:'.lumaMessageBubble p'})).toBeTruthy()
 })
