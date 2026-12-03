@@ -1,0 +1,28 @@
+.lumaRoundEditor,.lumaRoundProgress {
+  box-sizing:border-box; min-width:0; color:var(--contact-ink);
+  border:1px solid var(--luma-line); border-radius:9px; background:var(--luma-paper);
+}
+.lumaRoundEditor { flex:0 1 auto; min-height:0; overflow:auto; margin:3px 0 6px; }
+.lumaRoundEditor > summary,.lumaRoundProgress > summary { cursor:pointer; padding:6px 10px; font-size:12px; font-weight:650; }
+.lumaContacts .lumaMessageComposer .lumaRoundEditor fieldset {
+  display:grid; gap:8px; min-width:0; max-height:22vh; overflow:auto;
+  margin:0; padding:0 10px 8px; border:0; font-size:12px;
+}
+.lumaRoundMember {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)); gap:4px 10px;
+  padding-top:6px; border-top:1px solid var(--luma-line);
+}
+.lumaRoundMember header,.lumaRoundMember p { grid-column:1 / -1; margin:0; overflow-wrap:anywhere; }
+.lumaRoundMember small { margin-inline-start:6px; color:var(--luma-muted); }
+.lumaRoundMember p,.lumaRoundMember label { color:var(--luma-muted); }
+.lumaContacts .lumaRoundMember textarea {
+  display:block; width:100%; min-height:36px; height:3.1em; margin-top:2px; padding:3px 6px; line-height:1.4;
+}
+.lumaRoundProgress { margin:0 auto 12px; max-width:850px; }
+.lumaRoundTable { overflow-x:auto; padding:0 8px 8px; }
+.lumaRoundTable table { table-layout:fixed; width:100%; min-width:315px; border-collapse:collapse; font-size:12px; }
+.lumaRoundTable th,.lumaRoundTable td { vertical-align:top; text-align:left; padding:5px 6px; border-top:1px solid var(--luma-line); white-space:pre-wrap; overflow-wrap:anywhere; }
+.lumaRoundTable th:first-child { width:17%; }
+.lumaRoundStep { display:block; }
+.lumaRoundStep[data-status=running] { color:var(--luma-accent); font-weight:650; }
+.lumaRoundStep[data-status=failed] { color:var(--luma-danger); }

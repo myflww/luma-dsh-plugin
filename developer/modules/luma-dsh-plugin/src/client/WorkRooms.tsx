@@ -13,13 +13,15 @@ import { agentRequest, inProgress, type AgentState, type WorkRoom } from './agen
 import { MESSAGE_CHARACTERS, type MessagesSnapshot } from './messages-runtime.ts'
 import { AttachmentNames, ComposerActions, PendingAttachments } from './ChatAttachments.tsx'
 import { RoomCapabilityMenu } from './RoomCapabilityMenu.tsx'
+import { RoomMentionInput } from './RoomMentionInput.tsx'
 import { StudioDesktopPicker } from './StudioDesktopPicker.tsx'
 import { StudioReceiptTrail } from './StudioReceiptTrail.tsx'
+import { cleanRoundAssignments, RoundAssignmentEditor, StudioRoundProgress } from './StudioRoundAssignments.tsx'
 import { StudioIllustration } from './StudioIllustration.tsx'
 import { ProviderMark } from './ProviderMark.tsx'
 import { RoleWorkspacePanel, WorkspaceButton } from './RoleWorkspacePanel.tsx'
 import { ContactRecords, ManageRecordButton, RecordsButton, type DeletedRecordIds, type RecordFocus } from './ContactRecords.tsx'
-import { STUDIO_PHASE_NAMES, type TeamWorkflow } from '../shared/studio-workflow.ts'
+import { STUDIO_PHASE_NAMES, type RoundAssignments, type TeamWorkflow } from '../shared/studio-workflow.ts'
 import { studioReviewers } from '../shared/studio-verification.ts'
 import { precedingRoomSpeakers, roomChatPlan } from './room-speakers.ts'
 import './WorkRooms.css'
@@ -96,7 +98,7 @@ export function RoomCreator({ snapshot, names, close, onCreated, refresh, state,
   </section>
 }
 
-type Draft = { text: string; target: string; requestId: string; pendingWindows?:Record<string,string>; pendingSpeakers?:string[]; pendingRequired?:number; reviewerId?:string }
+type Draft = { text: string; target: string; requestId: string; pendingWindows?:Record<string,string>; pendingSpeakers?:string[]; pendingRequired?:number; reviewerId?:string; roundAssignments?:RoundAssignments | undefined }
 const emptyDraft = (): Draft => ({ text: '', target: '', requestId: '' })
 function readDraft(room: WorkRoom): Draft {
   try {
@@ -107,7 +109,7 @@ function readDraft(room: WorkRoom): Draft {
         if (room.roleIds.includes(draft.target)) draft.target='@task/'+draft.target
         else if (!draft.target) draft.target='@'+(room.workflow ?? 'relay')
       }
-      return draft
+      return {...draft, roundAssignments:cleanRoundAssignments(draft.roundAssignments,room.roleIds)}
     }
   } catch {}
   return emptyDraft()
@@ -135,6 +137,7 @@ export function RoomConversation({ room, snapshot, state, names, refresh, close,
   const mode = dispatch ? (target ? 'task' : 'team') : 'chat'
   const workflow = draft.target === '@studio' ? 'studio' : draft.target === '@relay' ? 'relay' : (room.workflow ?? 'relay')
   const recipient = target ? dispatch ? '@task/'+target : target : dispatch ? '@'+workflow : '@chat'
+  const studioRound = mode === 'team' && workflow === 'studio'
   const eligible = target ? [target] : room.roleIds
   const aliases = Object.fromEntries(MESSAGE_CHARACTERS.map(({id,name})=>[id,[names[id] || name, snapshot.preferences.profiles[id]?.name || name, name]]))
   const preceding = precedingRoomSpeakers(jobs)
@@ -174,13 +177,17 @@ export function RoomConversation({ room, snapshot, state, names, refresh, close,
     saveDraft({ ...draft, requestId: '' })
     setError('')
   }
+  function clearSubmittedDraft(value: Draft, sentStudioRound: boolean) {
+    saveDraft({...value, text:'', requestId:'', ...(sentStudioRound ? {roundAssignments:undefined} : {})})
+    changeFiles([])
+    setDesktopTargets({})
+  }
   useEffect(() => {
     if (stick.current) scroll.current?.scrollTo({ top: scroll.current.scrollHeight })
   }, [signature])
   useEffect(() => {
-    if (draft.requestId && jobs.some(job => job.id === draft.requestId)) {
-      saveDraft({ ...draft, text:'', requestId:'' }); changeFiles([]); setDesktopTargets({})
-    }
+    const acknowledged = draft.requestId && jobs.find(job => job.id === draft.requestId)
+    if (acknowledged) clearSubmittedDraft(draft, acknowledged.workflow === 'studio' && acknowledged.mode === 'team')
   }, [signature, draft.requestId])
   async function send() {
     if (!canSend || lock.current) return
@@ -188,6 +195,7 @@ export function RoomConversation({ room, snapshot, state, names, refresh, close,
     lock.current = true; setSending(true); setError('')
     const requestId = draft.requestId || crypto.randomUUID()
     const windows = Object.fromEntries(ids.filter(id => desktopTargets[id]).map(id => [id,desktopTargets[id]!]))
+    const roundAssignments = studioRound ? cleanRoundAssignments(draft.roundAssignments,ids) : undefined
     const submitted = { ...draft, requestId, pendingWindows:windows, pendingSpeakers:ids, pendingRequired:roomRequired, ...(reviewerId?{reviewerId}:{}) }
     saveDraft(submitted)
     const profiles = Object.fromEntries(ids.map(id => {
@@ -196,10 +204,8 @@ export function RoomConversation({ room, snapshot, state, names, refresh, close,
     }))
     try {
       const attachments = files.length ? await readChatFiles(files, dshAttachments) : []
-      await agentRequest('run', { requestId, topic:room.id, mode, roleIds:ids, roomRequired, profiles, text:draft.text.trim(), ...(mode==='team' ? {workflow} : {}), ...(Object.keys(windows).length ? {desktopTargets: windows} : {}), ...(reviewerId?{reviewerId}:{}), ...(attachments.length ? {attachments} : {}) }, files.length ? undefined : AbortSignal.timeout(15000))
-      saveDraft({ ...submitted, text:'', requestId:'' })
-      setDesktopTargets({})
-      changeFiles([])
+      await agentRequest('run', { requestId, topic:room.id, mode, roleIds:ids, roomRequired, profiles, text:draft.text.trim(), ...(mode==='team' ? {workflow} : {}), ...(roundAssignments ? {roundAssignments} : {}), ...(Object.keys(windows).length ? {desktopTargets: windows} : {}), ...(reviewerId?{reviewerId}:{}), ...(attachments.length ? {attachments} : {}) }, files.length ? undefined : AbortSignal.timeout(15000))
+      clearSubmittedDraft(submitted, studioRound)
       await refresh()
     } catch (e) { setError(e instanceof Error ? e.message : '提交未确认，草稿已保留。') }
     finally { lock.current = false; setSending(false) }
@@ -253,7 +259,8 @@ export function RoomConversation({ room, snapshot, state, names, refresh, close,
         <article className="lumaMessageBubble is-user" data-turn-key={job.id} data-turn-title={job.text.slice(0,64)}><div><header><strong>{snapshot.preferences.userName}</strong>
           {job.mode!=='chat' && <span>{job.roleIds.length === 1 ? '@' + names[job.roleIds[0]!] : '@全员'}</span>}
           <time dateTime={new Date(job.createdAt).toISOString()}>{new Date(job.createdAt).toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'})}</time>
-        </header><p>{job.text}</p><AttachmentNames items={job.attachments}/></div></article>
+        </header><p data-transcript-author={snapshot.preferences.userName}>{job.text}</p><AttachmentNames items={job.attachments}/></div></article>
+        <StudioRoundProgress job={job} names={names}/>
         {job.steps.map((step,index) => {
           if (step.status==='queued' && (job.mode==='chat' || step.phase)) return null
           if (job.mode==='chat' && step.status==='done' && !step.output) return null
@@ -262,7 +269,7 @@ export function RoomConversation({ room, snapshot, state, names, refresh, close,
           const messageKey=replyKey('job',job.id,step.roleId,first===index ? phase : phase+'-'+index)
           return <article key={messageKey} className="lumaMessageBubble is-assistant" data-phase={step.phase}>
           <EmployeeFace id={step.roleId} skin={snapshot.employeeSkins?.[step.roleId]} /><div><header><strong>{names[step.roleId]}</strong>
-            {job.mode==='chat' ? step.status!=='done' && <span>{step.status==='running'?'正在输入…':statuses[step.status]}</span> : <span>{step.phase && STUDIO_PHASE_NAMES[step.phase]+' · '}{statuses[step.status]}{step.model?' · '+step.model:''}</span>}</header>{step.activity && <small>{step.activity}</small>}{step.output && <><p>{step.output}</p>
+            {job.mode==='chat' ? step.status!=='done' && <span>{step.status==='running'?'正在输入…':statuses[step.status]}</span> : <span>{step.phase && STUDIO_PHASE_NAMES[step.phase]+' · '}{statuses[step.status]}{step.model?' · '+step.model:''}</span>}</header>{step.activity && <small>{step.activity}</small>}{step.output && <><p data-transcript-author={names[step.roleId] ?? step.roleId}>{step.output}</p>
             {step.handoff && <p className="lumaStudioHandoff">请 {names[step.handoff.to]} 协查 · {step.handoff.task}</p>}
             <ReplyTools id={messageKey} author={names[step.roleId] ?? step.roleId} text={step.output} extras={<><ManageRecordButton label={job.mode==='chat'?'管理这条记录':'管理这条任务'} onClick={()=>openRecords(job.id)}/>{snapshot.writable && <CloudOfficeLauncher roleId={step.roleId} name={names[step.roleId]!} initialText={step.output}/>}</>}/></>}</div></article>
         })}
@@ -281,6 +288,8 @@ export function RoomConversation({ room, snapshot, state, names, refresh, close,
       {!!reviewers.length && <label className="lumaWindowReviewer"><span>独立复核</span><select aria-label="本轮窗口复核人" value={reviewerId??''} disabled={!!running || sending || !snapshot.writable}
         onChange={e=>saveDraft({...draft,reviewerId:e.target.value,requestId:''})}>{!suggested && <option value="">协调人直接汇总</option>}
         {reviewers.map(id=><option key={id} value={id}>{names[id]??id}</option>)}</select></label>}</div>
+      {studioRound && <RoundAssignmentEditor room={room} names={names} reviewer={reviewerId} assignments={draft.roundAssignments}
+        disabled={!snapshot.writable || sending} change={roundAssignments=>saveDraft({...draft,roundAssignments,requestId:''})}/>}
       {missing.length > 0 && <div className="lumaRoomMissing"><span>待绑定</span>{missing.map(id => <button type="button" key={id} disabled={!snapshot.writable || sending || !!running}
         aria-label={names[id]+' · 配置'} title={'为'+names[id]+'绑定模型'} onClick={() => configureMember(id)}><EmployeeFace id={id} skin={snapshot.employeeSkins?.[id]}/>{names[id]}</button>)}</div>}
       {!!files.length && !ids.length && <p role="status">大家都已经回答过了。请点名选择这份附件的接收人。</p>}
@@ -288,10 +297,8 @@ export function RoomConversation({ room, snapshot, state, names, refresh, close,
       <PendingAttachments files={files} disabled={sending || !snapshot.writable} change={updateFiles}/>
       <div className="lumaContactSendRow lumaComposerDock">
         <ComposerActions files={files} native={dshAttachments} disabled={sending || !snapshot.writable} change={updateFiles} error={setError}/>
-        <textarea aria-label="群消息" placeholder={'发消息到「' + room.name + '」…'} maxLength={32000} rows={1} value={draft.text} disabled={sending || !snapshot.writable}
-        onChange={e => saveDraft({...draft, text:e.target.value, requestId:''})} onKeyDown={e => {
-          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit() }
-        }} />
+        <RoomMentionInput roomName={room.name} members={active && !dispatch && !target ? room.roleIds : []} aliases={aliases}
+          text={draft.text} disabled={sending || !snapshot.writable} change={text => saveDraft({...draft, text, requestId:''})}/>
         {running
         ? <button type="button" disabled={!snapshot.writable} onClick={() => void cancel(running.id)}>停止本轮</button>
         : <button className="is-primary lumaComposerSubmit" aria-label="发送到群" disabled={!canSend} title="Ctrl / ⌘ + Enter 发送到群" aria-keyshortcuts="Control+Enter Meta+Enter" type="submit"><ArrowUp size={18} aria-hidden="true"/><span className="lumaActionLabel">发送到群</span></button>}</div>

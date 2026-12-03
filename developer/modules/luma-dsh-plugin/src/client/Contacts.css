@@ -24,6 +24,15 @@
 .lumaContacts .lumaRosterSearch:focus-within { border-color:var(--contact-accent); }
 .lumaContacts .lumaRosterSearch input { flex:1; width:0; padding:8px 0; border:0; font-size:12px; background:transparent; outline:0; }
 .lumaContacts .lumaRosterSearch input::placeholder { color:var(--contact-faint); }
+.lumaRosterFilters { display:flex; align-items:center; gap:5px; }
+.lumaContacts .lumaRosterFilters button {
+  padding:4px 10px; border:1px solid transparent; border-radius:14px; font-size:12px;
+  color:var(--contact-faint); background:transparent;
+}
+.lumaContacts .lumaRosterFilters button[aria-pressed=true] {
+  color:var(--contact-accent); background:var(--luma-accent-soft); border-color:var(--contact-border);
+}
+.lumaRosterFilters span { font-variant-numeric:tabular-nums; }
 .lumaContacts .lumaMessagesCharacters { gap:3px; scrollbar-width:thin; }
 .lumaContacts .lumaMessagesCharacters > button { gap:9px; padding:8px; border:1px solid transparent; border-radius:11px; align-items:center; }
 .lumaContacts .lumaMessagesCharacters > button:hover { background:var(--luma-accent-soft); }
@@ -33,6 +42,7 @@
 .lumaContacts .lumaContactPreview :is(strong,small) { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .lumaContacts .lumaContactPreview strong { font-size:13px; line-height:1.4; }
 .lumaContacts .lumaContactPreview small { font-size:11px; line-height:1.5; color:var(--contact-faint); }
+.lumaContacts .lumaContactPreview small[data-activity=true] { color:var(--contact-accent); }
 .lumaContacts .lumaMessagesCharacters time { align-self:flex-start; margin-top:3px; font-variant-numeric:tabular-nums; font-size:10px; color:var(--contact-faint); }
 .lumaContacts .lumaContactGroupFaces { display:block; position:relative; width:37px; height:37px; flex:none; }
 .lumaContacts .lumaContactGroupFaces .lumaMessageAvatar { width:26px; height:26px; position:absolute; border:1px solid var(--luma-line); }

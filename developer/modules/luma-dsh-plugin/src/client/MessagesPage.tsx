@@ -36,6 +36,7 @@ export function downloadJson(name: string, value: unknown) {
 export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNative, unlockedEmployeeIds = MESSAGE_CHARACTERS.map(role => role.id), onOpenRewards }: { unlockedEmployeeIds?: readonly string[] | undefined; onOpenRewards?(): void; runtime: MessagesRuntime; active?: boolean; employeeVisit?: { mode: 'chat' | 'task'; topic?: string; roleId?: string; panel?: 'persona' } | undefined; onOpenNative(): void }) {
   const state = useSyncExternalStore(runtime.subscribe, runtime.getSnapshot, runtime.getSnapshot)
   const [query, setQuery] = useState(''), [panel, setPanel] = useState<'settings' | 'persona' | 'api' | 'memory' | 'workspace' | 'records' | 'mail' | 'outlook' | null>(null)
+  const [onlyActive, setOnlyActive] = useState(false)
   const privateMailFiles = useRef(new WeakSet<File>())
   const [windowAssignment,setWindowAssignment]=useState<{role:string;topic:string;id:string;label:string;readTitle?:string}>()
   const [recordFocus,setRecordFocus]=useState<RecordFocus>()
@@ -240,6 +241,29 @@ export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNati
     } catch (error) { setNotice(error instanceof Error ? error.message : String(error)) }
   }
   const previews = desk.state?.previews ?? {}
+  // Room turns belong to their room. Private handoffs appear under the initiating contact.
+  const activeRooms = new Map<string,AgentJob>(), activePrivate = new Map<string,AgentJob>()
+  for (const job of desk.problem ? [] : desk.state?.jobs ?? []) {
+    if (!inProgress(job.status)) continue
+    const isRoom = roomIds.has(job.topic ?? '')
+    const id = isRoom ? job.topic : job.roleIds[0]
+    if (!id) continue
+    const index = isRoom ? activeRooms : activePrivate
+    const existing = index.get(id)
+    if (!existing || job.createdAt > existing.createdAt || (job.createdAt === existing.createdAt && job.id > existing.id)) index.set(id, job)
+  }
+  const activeNative = state.sessionId && state.running ? roleId : undefined
+  const isRoleActive = (id: string) => activePrivate.has(id) || id === activeNative
+  const activeCount = rooms.filter(room => activeRooms.has(room.id)).length + partners.filter(role => isRoleActive(role.id)).length
+  const activityPreview = (job?: AgentJob) => job
+    ? (job.status === 'queued' ? '排队中' : job.mode === 'chat' ? '正在回复' : '执行中') + ' · ' + (job.text.trim() || job.attachments?.[0]?.name || '任务')
+    : 'DSH 正在回复'
+  function openDirectoryRole(id: string) {
+    showRoom(null)
+    if (!runtime.selectRole(id) || !onlyActive) return
+    const job = activePrivate.get(id)
+    if (job || id === activeNative) setChosen(current => ({ ...current, [id]: job ? topicFor(job) : 'native' }))
+  }
   const recent = partners.map(role => {
     const note = previews[role.id]
     const job = desk.state?.jobs.filter(job => !roomIds.has(job.topic ?? '') && job.roleIds[0] === role.id).at(-1)
@@ -247,12 +271,15 @@ export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNati
     const items = [note, job && { text: job.steps.at(-1)?.output || job.text, time: job.createdAt },
       activeMessage && { text: activeMessage.text, time: activeMessage.time ?? 0 }].filter(item => item !== undefined)
     const latest = items.sort((a,b) => b.time - a.time)[0]
-    return { role, text: state.preferences.drafts[role.id] ? '［草稿］' + state.preferences.drafts[role.id] : latest?.text || '暂无消息', time: latest?.time ?? 0 }
+    const draft = state.preferences.drafts[role.id]
+    const activity = isRoleActive(role.id) && (onlyActive || !draft)
+    const text = activity ? activityPreview(activePrivate.get(role.id)) : draft ? '［草稿］' + draft : latest?.text || '暂无消息'
+    return { role, text, activity, time: activity ? activePrivate.get(role.id)?.createdAt ?? 0 : latest?.time ?? 0 }
   }).sort((a,b) => b.time - a.time)
   const clockText = (time: number) => new Date(time).toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'})
   const search = query.trim().toLocaleLowerCase()
-  const matching = recent.filter(({role}) => [names[role.id],role.name,state.preferences.profiles[role.id]?.name].some(name=>name?.toLocaleLowerCase().includes(search)))
-  const matchingRooms = rooms.filter(room => room.name.toLocaleLowerCase().includes(search))
+  const matching = recent.filter(({role}) => (!onlyActive || isRoleActive(role.id)) && [names[role.id],role.name,state.preferences.profiles[role.id]?.name].some(name=>name?.toLocaleLowerCase().includes(search)))
+  const matchingRooms = rooms.filter(room => (!onlyActive || activeRooms.has(room.id)) && room.name.toLocaleLowerCase().includes(search))
   const showRoomCreator = () => { if (partners.length < 2) onOpenRewards?.(); else showRoom('new') }
   useEffect(() => {
     if (!active || (!panel && !rosterOpen)) return
@@ -264,10 +291,14 @@ export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNati
     {rosterOpen && active && <ContactPopup kind="directory" label="联系人与群聊" close={()=>setRosterOpen(false)}>
       <header><h1><MessagesSquare size={21} aria-hidden="true"/>联系</h1><button type="button" className="lumaContactMobile" onClick={() => setRosterOpen(false)}><ArrowLeft size={15} aria-hidden="true"/>返回对话</button></header>
       <label className="lumaRosterSearch"><Search size={15} aria-hidden="true"/><input data-initial-focus type="search" aria-label="搜索联系人或群聊" placeholder="搜索联系人或群聊" value={query} onChange={event => setQuery(event.target.value)} /></label>
+      <div className="lumaRosterFilters" role="group" aria-label="会话状态">
+        <button type="button" aria-pressed={!onlyActive} onClick={() => setOnlyActive(false)}>全部</button>
+        <button type="button" aria-pressed={onlyActive} onClick={() => setOnlyActive(true)}>进行中 <span>{activeCount}</span></button>
+      </div>
       <div className="lumaMessagesCharacters" role="list" aria-label="联系人与群聊">
-        {roomSupported && <div className="lumaStudioDirectory">
-          <h2>协作工作室</h2><button type="button" title={partners.length < 2 ? '邀请伙伴组队' : '新建工作室'} aria-label={partners.length < 2 ? '邀请伙伴组队' : '新建工作室'} disabled={busy || !state.writable || (partners.length < 2 && !onOpenRewards)}
-            onClick={showRoomCreator}><Plus size={16} aria-hidden="true"/></button>
+        {roomSupported && (!onlyActive || matchingRooms.length > 0) && <div className="lumaStudioDirectory">
+          <h2>协作工作室</h2>{!onlyActive && <button type="button" title={partners.length < 2 ? '邀请伙伴组队' : '新建工作室'} aria-label={partners.length < 2 ? '邀请伙伴组队' : '新建工作室'} disabled={busy || !state.writable || (partners.length < 2 && !onOpenRewards)}
+            onClick={showRoomCreator}><Plus size={16} aria-hidden="true"/></button>}
         </div>}
         {matchingRooms.map(room => {
           const turn = desk.state?.jobs.findLast(job => job.topic === room.id)
@@ -277,16 +308,16 @@ export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNati
           return <button type="button" key={room.id} aria-pressed={typeof roomView === 'object' && roomView?.id === room.id}
           className={typeof roomView === 'object' && roomView?.id === room.id ? 'is-selected' : ''} onClick={() => showRoom(room)}>
           <span className="lumaContactGroupFaces">{room.roleIds.slice(0,2).map(id => <EmployeeFace key={id} id={id} skin={skins[id]} />)}</span>
-          <span className="lumaContactPreview"><strong>{room.name}</strong><small>{preview}</small></span></button>
+          <span className="lumaContactPreview"><strong>{room.name}</strong><small data-activity={activeRooms.has(room.id)}>{activeRooms.has(room.id) ? activityPreview(activeRooms.get(room.id)) : preview}</small></span></button>
         })}
         {matching.length > 0 && <h2 className="lumaRosterSection">角色联系人</h2>}
-        {matching.map(({role,text,time}) => <button type="button" key={role.id}
+        {matching.map(({role,text,time,activity}) => <button type="button" key={role.id}
           className={!roomView && state.roleId === role.id ? 'is-selected' : ''} aria-pressed={!roomView && state.roleId === role.id} disabled={busy}
-          onClick={() => { showRoom(null); runtime.selectRole(role.id) }}>
-          <EmployeeFace id={role.id} skin={skins[role.id]} /><span className="lumaContactPreview"><strong>{names[role.id]}</strong><small>{text}</small></span>
+          onClick={() => openDirectoryRole(role.id)}>
+          <EmployeeFace id={role.id} skin={skins[role.id]} /><span className="lumaContactPreview"><strong>{names[role.id]}</strong><small data-activity={activity}>{text}</small></span>
           {time > 0 && <time dateTime={new Date(time).toISOString()}>{new Date(time).toDateString() === new Date().toDateString() ? clockText(time) : new Date(time).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})}</time>}
         </button>)}
-        {!matching.length && !matchingRooms.length && <p>没有找到这个联系人或群聊</p>}
+        {!matching.length && !matchingRooms.length && <p>{onlyActive && !search ? (desk.problem ? '工作状态暂时无法读取。' : !desk.state ? '正在读取工作状态…' : '当前没有进行中的会话。') : '没有找到这个联系人或群聊'}</p>}
       </div>
       {onOpenRewards && partners.length < MESSAGE_CHARACTERS.length && <footer><button type="button" onClick={onOpenRewards}><UserRoundPlus size={15} aria-hidden="true"/>邀请新伙伴</button></footer>}
     </ContactPopup>}
@@ -333,19 +364,19 @@ export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNati
           <div><h3>{contactName}</h3><p>发条消息，和{contactName}聊聊。</p></div>
         </article>}
         {[...jobs.map(job => ({time:job.createdAt, node:job.mode === 'chat' ? <div key={job.id} data-turn-key={job.id} data-turn-title={job.text.slice(0,64)}>
-          <article className="lumaMessageBubble is-user"><div><header><strong>{state.preferences.userName}</strong><time>{clockText(job.createdAt)}</time></header><p>{job.text}</p><AttachmentNames items={job.attachments}/><SentMark/></div></article>
-          {job.steps[0]?.output ? <article className="lumaMessageBubble is-assistant"><EmployeeFace id={roleId} skin={skins[roleId]}/><div><header><strong>{names[roleId]}</strong></header><p>{job.steps[0].output}</p><ReplyTools id={replyKey("job",job.id,roleId)} text={job.steps[0].output} author={names[roleId] ?? roleId} extras={<ManageRecordButton label="管理这条记录" onClick={()=>openRecords({kind:'job',id:job.id})}/>}/></div></article>
+          <article className="lumaMessageBubble is-user"><div><header><strong>{state.preferences.userName}</strong><time>{clockText(job.createdAt)}</time></header><p data-transcript-author={state.preferences.userName}>{job.text}</p><AttachmentNames items={job.attachments}/><SentMark/></div></article>
+          {job.steps[0]?.output ? <article className="lumaMessageBubble is-assistant"><EmployeeFace id={roleId} skin={skins[roleId]}/><div><header><strong>{names[roleId]}</strong></header><p data-transcript-author={contactName}>{job.steps[0].output}</p><ReplyTools id={replyKey("job",job.id,roleId)} text={job.steps[0].output} author={names[roleId] ?? roleId} extras={<ManageRecordButton label="管理这条记录" onClick={()=>openRecords({kind:'job',id:job.id})}/>}/></div></article>
             : <><p className="lumaMessageThinking" role="status">{inProgress(job.status) ? contactName + '正在输入…' : job.error || (job.status === 'cancelled' ? '已停止回复' : '回复未完成')}</p>{!inProgress(job.status) && <ManageRecordButton label="管理这条记录" onClick={()=>openRecords({kind:'job',id:job.id})}/>}</>}
         </div> : <JobCard key={job.id} job={job} names={names} skins={skins} canWrite={state.writable} onManage={()=>openRecords({kind:'job',id:job.id})} cancel={() => void cancel(job.id)} />})),
           ...letters.map(letter=>({time:letter.time,node:<article key={'life:'+letter.id} data-turn-key={'life:'+letter.id} data-turn-title={letter.text.slice(0,64)} className="lumaMessageBubble is-assistant lumaLifeLetter">
             <EmployeeFace id={letter.role} skin={skins[letter.role]}/><div><header><strong>{names[letter.role]}</strong><time>{clockText(letter.time)}</time></header>
-              <p>{letter.text}</p><small className="lumaLetterStamp" title={letter.source==='model'?'主动来信 · 独立模型':'主动来信 · 日常对白'}><Mail size={13} aria-hidden="true"/>主动来信</small><ReplyTools id={replyKey("letter",letter.id)} text={letter.text} author={names[letter.role] ?? letter.role}
+              <p data-transcript-author={names[letter.role]}>{letter.text}</p><small className="lumaLetterStamp" title={letter.source==='model'?'主动来信 · 独立模型':'主动来信 · 日常对白'}><Mail size={13} aria-hidden="true"/>主动来信</small><ReplyTools id={replyKey("letter",letter.id)} text={letter.text} author={names[letter.role] ?? letter.role}
                 extras={letter.topic.startsWith('desk:')?<ManageRecordButton label="管理所属话题" onClick={()=>openRecords({kind:'topic',id:letter.topic.slice(5)})}/>:undefined}/></div></article>})),
           ...(showNative ? state.messages : []).map(message => ({time:message.time ?? Infinity,node:<article key={message.id} data-turn-key={message.role==="user"?message.id:undefined} data-turn-title={message.role==="user"?message.text.slice(0,64):undefined} className={`lumaMessageBubble is-${message.role}`}>
           {message.role === 'assistant' && <EmployeeFace id={roleId} skin={skins[roleId]} />}
           <div><header><strong>{message.role === 'user' ? state.preferences.userName : message.role === 'assistant' ? contactName : '对话提示'}</strong>
             {message.time !== undefined && <time dateTime={new Date(message.time).toISOString()}>{new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit' }).format(message.time)}</time>}</header>
-            <p>{message.text || (message.streaming ? '…' : message.attachments?.length ? '' : '此条消息没有文本内容，可在原生会话查看附件。')}</p><AttachmentNames items={message.attachments}/>{message.role === 'user' && <SentMark/>}{message.streaming && <small>正在输入…</small>}{message.role==="assistant" && !message.streaming && message.text && <ReplyTools id={replyKey("native",state.sessionId ?? roleId,message.id)} text={message.text} author={contactName}
+            <p data-transcript-author={message.text ? (message.role === 'user' ? state.preferences.userName : message.role === 'assistant' ? contactName : '对话提示') : undefined}>{message.text || (message.streaming ? '…' : message.attachments?.length ? '' : '此条消息没有文本内容，可在原生会话查看附件。')}</p><AttachmentNames items={message.attachments}/>{message.role === 'user' && <SentMark/>}{message.streaming && <small>正在输入…</small>}{message.role==="assistant" && !message.streaming && message.text && <ReplyTools id={replyKey("native",state.sessionId ?? roleId,message.id)} text={message.text} author={contactName}
               extras={state.sessionId && <ManageRecordButton label="管理所属原生对话" onClick={()=>openRecords({kind:'native',id:state.sessionId!})}/>}/>}</div>
         </article>}))].sort((a,b)=>a.time-b.time).map(row=>row.node)}
         {showNative && state.running && !state.messages.some(message => message.streaming) && <p className="lumaMessageThinking" role="status">{contactName}正在组织回复…</p>}
