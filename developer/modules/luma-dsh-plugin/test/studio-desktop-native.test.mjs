@@ -63,12 +63,12 @@ test('studio HTTP dispatch gives two roles independent WinForms windows, then re
     const failures=[]
     async function decide(messages,value) {
         if (!messages[0].content.includes('Windows 窗口')) {
-          if (messages[0].content.includes('逐一核对成员')) {
-            assert.match(messages[1].content,/role-shan/)
-            assert.match(messages[1].content,/role-lu-mi/)
-            return '已核对两个窗口'
-          }
-          return '分别填写、确认并回读各自的表单。'
+          const data = messages[1].content
+          const { context, earlier } = JSON.parse(data.slice(data.indexOf('\n') + 1))
+          if (context.scheduledSteps) return '分别填写、确认并回读各自的表单。'
+          assert.deepEqual(earlier.filter(step => step.phase === 'work').map(step => [step.employee, step.output]),
+            [['shan','role-shan'], ['lu-mi','role-lu-mi']])
+          return '已核对两个窗口'
         }
         const {actions,lastObservation}=JSON.parse(messages.at(-1).content).desktop
         const find=name=>lastObservation.find(node=>node.name===name)

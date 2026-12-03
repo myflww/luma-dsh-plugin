@@ -8,10 +8,18 @@
 
 
 1. 安装并打开一次 **DeepSeek Harness Desktop**，让宿主建立桌面档案。[DeepSeek Harness 项目](https://github.com/deepseek-ai/deepseek-harness)
-2. 下载 [Windows 安装包](https://github.com/myflww/luma-dsh-plugin/releases/download/v0.6.10/Luma-DSH-0.6.10-Installer.zip)，完整解压后双击 **Install-Luma-DSH.cmd**。安装器会下载本次发行的完整资源分卷，逐个核对校验值。[最新版发行页](https://github.com/myflww/luma-dsh-plugin/releases/latest)
+2. 下载 [Windows 安装包](https://github.com/myflww/luma-dsh-plugin/releases/download/v0.6.11/Luma-DSH-0.6.11-Installer.zip)，完整解压后双击 **Install-Luma-DSH.cmd**。安装器会下载本次发行的完整资源分卷，逐个核对校验值。[最新版发行页](https://github.com/myflww/luma-dsh-plugin/releases/latest)
 3. 重新打开 DSH，在侧栏选择「Luma 办公室」。新档只有鲸鱼娘。下班后可以从办公室左下角直接去她的卧室。想开第一包卡时，打开「收藏」领取新册礼，再选择卡包。[安装、离线升级与回退](docs/guide.md)
 
-## 0.6.10 更新 · 吉米的新造型
+## 0.6.11 · 一边看联系人，一边聊
+
+在「联系」里点左上角的侧栏按钮，联系人和工作室就会排在聊天旁边。点侧栏右上角可以收起，再次打开插件会记住你的选择。在窄窗口里，选好联系人就会回到对话。
+
+**Enter 发送，Shift+Enter 换行。** 群聊输入 `@` 后，用方向键和回车选成员，写好再按回车发送。正文搜索、正在进行的会话和逐人分工都可以在这里打开。[工作室使用指南](docs/studio.md)
+
+![实际桌面操作：从展开联系人，到群聊点名、发送和收起侧栏](docs/images/0.6.11/contact-chat.gif)
+
+## 0.6.10 · 吉米的新造型
 
 吉米的折光面罩下露出圆圆的紫眼睛，双手轻搭在裙腰前。拖动她时可以看到单膝提起、自然悬垂、侧身平衡三种姿势。她走动时会迈小步，停下来偶尔会扶一扶面罩，或用指尖描星轨。桌宠表演、睡觉和看手机也用了这套造型。
 
