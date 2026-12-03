@@ -1,24 +1,21 @@
 # Luma 星伴 · DSH 桌面插件
 
-![Luma 主题插画。两张书桌把信封送到中央的校对台，旁边放着一枚鲸鱼镇纸。](docs/images/paper-studio.webp)
-
 在 DeepSeek Harness Desktop 里，伙伴有自己的工位、房间和聊天窗口。新档案从鲸鱼娘开始。在「联系」里和她聊两句，交给她一项工作，再邀请其他伙伴加入。
 
 [下载 Windows 最新版](https://github.com/myflww/luma-dsh-plugin/releases/latest) · [工作室使用指南](docs/studio.md) · [安装与使用手册](docs/guide.md) · [记忆与爱之屋](docs/memory.md) · [使用许可](LICENSE.md)
 
-本版的角色定稿、验收记录和下次接手入口见[最新版美术交接](docs/handoff/README.md)。
+## Windows 快速安装
 
-## 吉米的新造型
+
+1. 安装并打开一次 **DeepSeek Harness Desktop**，让宿主建立桌面档案。[DeepSeek Harness 项目](https://github.com/deepseek-ai/deepseek-harness)
+2. 下载 [Windows 安装包](https://github.com/myflww/luma-dsh-plugin/releases/download/v0.6.10/Luma-DSH-0.6.10-Installer.zip)，完整解压后双击 **Install-Luma-DSH.cmd**。安装器会下载本次发行的完整资源分卷，逐个核对校验值。[最新版发行页](https://github.com/myflww/luma-dsh-plugin/releases/latest)
+3. 重新打开 DSH，在侧栏选择「Luma 办公室」。新档只有鲸鱼娘。下班后可以从办公室左下角直接去她的卧室。想开第一包卡时，打开「收藏」领取新册礼，再选择卡包。[安装、离线升级与回退](docs/guide.md)
+
+## 0.6.10 更新 · 吉米的新造型
 
 吉米的折光面罩下露出圆圆的紫眼睛，双手轻搭在裙腰前。拖动她时可以看到单膝提起、自然悬垂、侧身平衡三种姿势。她走动时会迈小步，停下来偶尔会扶一扶面罩，或用指尖描星轨。桌宠表演、睡觉和看手机也用了这套造型。
 
 ![吉米与同伴在办公室](docs/images/0.6.10/gemini-office.png)
-
-## 0.6.9 角色美术
-
-![龙妈妈原皮的动作对照](docs/images/0.6.9/dragon-actions.jpg)
-
-龙妈妈原装恢复银白长发、双角、银玫瑰、双翼、前开白紫裙和紫尾。陆弥保留此前确认的深蓝无袖裙与短披肩两套造型，披肩装常驻时头部摆正。经典卧室的绿椅单独校正了龙妈妈的裙摆与脚向、鲸鱼娘原装的尾鳍，以及陆弥披肩装的后摆。全部 14 套衣装在床上使用对应的袜子、连裤袜或赤足，离床切回穿鞋姿态。 [床上日景](docs/images/0.6.9/bed-phone.jpg) · [床上夜景](docs/images/0.6.9/bed-sleep.jpg)
 
 ## 从工位走到桌面
 
@@ -47,12 +44,6 @@
 
 开出入职卡后，可以从开包结果邀请对应伙伴，也可以留到稍后在「卡牌收藏 → 伙伴与空间」兑换。集齐该角色的正版卡面可解锁她的专属空间。免费试拆适合先看开包效果，实际持有的卡会显示在「我的卡册」。
 
-## Windows 首次安装
-
-1. 安装并打开一次 **DeepSeek Harness Desktop**，让宿主建立桌面档案。[DeepSeek Harness 项目](https://github.com/deepseek-ai/deepseek-harness)
-2. 下载 **Luma-DSH-0.6.10-Installer.zip**，完整解压后双击 **Install-Luma-DSH.cmd**。安装器会下载本次发行的完整资源分卷，逐个核对校验值。[最新版发行页](https://github.com/myflww/luma-dsh-plugin/releases/latest)
-3. 重新打开 DSH，在侧栏选择「Luma 办公室」。新档只有鲸鱼娘。下班后可以从办公室左下角直接去她的卧室。想开第一包卡时，打开「收藏」领取新册礼，再选择卡包。[安装、离线升级与回退](docs/guide.md)
-
 ## 工位、卧室与桌宠
 
 0.6.7 的桌宠放下后会在原处安静停留，轻点头顶会回应抚摸。也可以在右键菜单里选「吃点心」「原地转圈」「优雅行礼」。也可以把文本、带文字层的 PDF 或 Office 文档拖给她，她会读一段正文，再问你想怎样处理。白天从屏幕底边探出时，每套衣装都有自己的扶边或托腮姿势。[桌宠使用方法](docs/guide.md#拖动伙伴与桌面探头)
@@ -67,6 +58,18 @@
 
 白天轻点桌宠可以打招呼。午休时她会小憩，夜间召唤会先回应，再靠到屏幕底边打盹。工作室保留角色记忆、群聊、卡包收藏及六款可购买的通用卧室。[场景、动作与验收实拍](docs/scene-verification.md) · [工作室指南](docs/studio.md)
 
+<details>
+<summary>0.6.9 角色美术回顾</summary>
+
+
+![龙妈妈原皮的动作对照](docs/images/0.6.9/dragon-actions.jpg)
+
+龙妈妈原装恢复银白长发、双角、银玫瑰、双翼、前开白紫裙和紫尾。陆弥保留此前确认的深蓝无袖裙与短披肩两套造型，披肩装常驻时头部摆正。经典卧室的绿椅单独校正了龙妈妈的裙摆与脚向、鲸鱼娘原装的尾鳍，以及陆弥披肩装的后摆。全部 14 套衣装在床上使用对应的袜子、连裤袜或赤足，离床切回穿鞋姿态。 [床上日景](docs/images/0.6.9/bed-phone.jpg) · [床上夜景](docs/images/0.6.9/bed-sleep.jpg)
+
+</details>
+
 ## 开发与使用许可
+
+[角色美术与验收记录](docs/handoff/README.md)
 
 本仓库公开源码，以便个人学习、测试和提交修复。项目自有内容采用个人非商业许可，**禁止商用、禁止换皮发布或运营**。项目内置的换装、房间主题和个人本地调试均可使用。第三方组件保留原许可。[完整许可](LICENSE.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · [源码构建](developer/README.md)
