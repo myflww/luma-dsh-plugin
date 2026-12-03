@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { roomChatPlan } from './room-speakers.ts'
+import { MessageInput, composerShortcutHint } from './MessageInput.tsx'
 import './RoomMentionInput.css'
 
 const maxLength = 32000
@@ -11,9 +12,9 @@ function mentionAt(text: string, caret: number) {
   return { start: match.index, query: normalize(match[1]!) }
 }
 
-export function RoomMentionInput({ text, change, roomName, members, aliases, disabled }: {
+export function RoomMentionInput({ text, change, roomName, members, aliases, disabled, readOnly, canSend }: {
   text: string; change(text: string): void; roomName: string
-  members: string[]; aliases: Record<string, string[]>; disabled: boolean
+  members: string[]; aliases: Record<string, string[]>; disabled: boolean; readOnly: boolean; canSend: boolean
 }) {
   const field = useRef<HTMLTextAreaElement>(null)
   const listId = useId()
@@ -21,7 +22,7 @@ export function RoomMentionInput({ text, change, roomName, members, aliases, dis
   const [index, setIndex] = useState(0)
   const [composing, setComposing] = useState(false)
   const restoreCaret = useRef<number | null>(null)
-  const token = !disabled && !composing && caret !== null ? mentionAt(text, caret) : undefined
+  const token = !disabled && !readOnly && !composing && caret !== null ? mentionAt(text, caret) : undefined
   const options = token ? members.flatMap(id => {
     const names = aliases[id] ?? []
     if (!names.some(name => normalize(name).includes(token.query))) return []
@@ -57,12 +58,6 @@ export function RoomMentionInput({ text, change, roomName, members, aliases, dis
     field.current?.focus()
   }
   function keyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (composing || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
-    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-      event.preventDefault()
-      event.currentTarget.form?.requestSubmit()
-      return
-    }
     if (!options.length || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
     switch (event.key) {
       case 'ArrowDown':
@@ -81,11 +76,12 @@ export function RoomMentionInput({ text, change, roomName, members, aliases, dis
     }
   }
   return <>
-    <textarea ref={field} aria-label="群消息" placeholder={'发消息到「' + roomName + '」…'} maxLength={maxLength}
-      rows={1} value={text} disabled={disabled} aria-autocomplete={members.length ? 'list' : undefined}
+    <MessageInput inputRef={field} canSend={canSend} aria-label="群消息" placeholder={'发消息到「' + roomName + '」…'}
+      aria-description={options.length ? '上下键选择成员，Enter 确认，Esc 收起' : composerShortcutHint}
+      maxLength={maxLength} value={text} disabled={disabled} readOnly={readOnly} aria-autocomplete={members.length ? 'list' : undefined}
       aria-controls={options.length ? listId : undefined} aria-activedescendant={activeOptionId}
       onChange={event => { setIndex(0); change(event.target.value); track(event.target) }} onSelect={event => track(event.currentTarget)}
-      onBlur={() => setCaret(null)} onCompositionStart={() => setComposing(true)}
+      onBlur={() => { setComposing(false); setCaret(null) }} onCompositionStart={() => setComposing(true)}
       onCompositionEnd={event => { setComposing(false); track(event.currentTarget) }} onKeyDown={keyDown}/>
     {options.length > 0 && <div className="lumaRoomMentionList" id={listId} role="listbox" aria-label="点名工作室成员">
       {options.map(({ id, label, name }, i) => <button key={id} id={listId + '-' + id} type="button" role="option"

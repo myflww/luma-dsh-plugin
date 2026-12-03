@@ -5,8 +5,8 @@ import { ReplyTools, replyKey } from './ReplyTools.tsx'
 import { TranscriptFrame } from './TurnNavigator.tsx'
 import { readChatFiles } from './chat-file-reader.ts'
 import { acceptsImagesAndTextOnly } from '../shared/chat-attachments.ts'
-import { Fragment, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowUp, Check, ChevronDown, Crown, GitFork, List, ListOrdered, MessagesSquare, UsersRound } from 'lucide-react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowLeft, ArrowUp, Check, ChevronDown, Crown, GitFork, ListOrdered, MessagesSquare, UsersRound } from 'lucide-react'
 import { EmployeeFace, AgentServicePanel } from './AgentDeskPanels.tsx'
 import { CloudOfficeLauncher } from './CloudOfficePanel.tsx'
 import { agentRequest, inProgress, type AgentState, type WorkRoom } from './agent-desk-api.ts'
@@ -14,6 +14,7 @@ import { MESSAGE_CHARACTERS, type MessagesSnapshot } from './messages-runtime.ts
 import { AttachmentNames, ComposerActions, PendingAttachments } from './ChatAttachments.tsx'
 import { RoomCapabilityMenu } from './RoomCapabilityMenu.tsx'
 import { RoomMentionInput } from './RoomMentionInput.tsx'
+import { composerShortcutHint } from './MessageInput.tsx'
 import { StudioDesktopPicker } from './StudioDesktopPicker.tsx'
 import { StudioReceiptTrail } from './StudioReceiptTrail.tsx'
 import { cleanRoundAssignments, RoundAssignmentEditor, StudioRoundProgress } from './StudioRoundAssignments.tsx'
@@ -27,6 +28,7 @@ import { precedingRoomSpeakers, roomChatPlan } from './room-speakers.ts'
 import './WorkRooms.css'
 
 type Props = {
+  directoryTrigger?: ReactNode
   snapshot: MessagesSnapshot
   state: AgentState
   names: Record<string, string>
@@ -41,12 +43,13 @@ function RoomFaces({ ids, skins }: { ids: readonly string[]; skins: MessagesSnap
   </span>
 }
 
-export function RoomCreator({ snapshot, names, close, onCreated, refresh, state, availableRoleIds }: Props & { availableRoleIds: readonly string[]; onCreated(room: WorkRoom): void }) {
+export function RoomCreator({ directoryTrigger, snapshot, names, close, onCreated, refresh, state, availableRoleIds }: Props & { availableRoleIds: readonly string[]; onCreated(room: WorkRoom): void }) {
   const [members, setMembers] = useState<string[]>([snapshot.roleId])
   const [duties,setDuties]=useState<Record<string,string>>({})
   const [workflow,setWorkflow] = useState<TeamWorkflow>('studio')
   const [title, setTitle] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('')
   const submission = useRef({ signature: '', requestId: '' }), lock = useRef(false)
+  const form = useRef<HTMLFormElement>(null)
   const defaultName = members.map(id => names[id]).slice(0, 2).join('、').slice(0, 48) + '工作室'
   async function create() {
     if (lock.current || members.length < 2 || !snapshot.writable || members.some(id => !availableRoleIds.includes(id))) return
@@ -57,17 +60,17 @@ export function RoomCreator({ snapshot, names, close, onCreated, refresh, state,
     lock.current = true; setBusy(true); setError('')
     try {
       const room = await agentRequest<WorkRoom>('createroom', { name, roleIds: members, duties:assignments, workflow, requestId: submission.current.requestId }, AbortSignal.timeout(15000))
-      onCreated(room)
       await refresh()
+      if (form.current) onCreated(room)
     } catch (e) { setError(e instanceof Error ? e.message : '创建失败，请重试。') }
     finally { lock.current = false; setBusy(false) }
   }
   return <section className="lumaMessagesConversation lumaRoomCreator" aria-label="新建协作工作室">
-    <header className="lumaMessageToolbar"><div className="lumaEmployeeTitle">
+    <header className="lumaMessageToolbar">{directoryTrigger}<div className="lumaEmployeeTitle">
       {members.length ? <RoomFaces ids={members} skins={snapshot.employeeSkins}/> : <UsersRound size={28} aria-hidden="true"/>}
       <div><h2>新建协作工作室</h2><span>{members.length} 位成员已加入</span></div></div>
       <button type="button" className="lumaRoomBack" disabled={busy} onClick={close} aria-label="返回" title="返回"><ArrowLeft size={18} aria-hidden="true"/></button></header>
-    <form className="lumaCreateRoomForm" onSubmit={e => { e.preventDefault(); void create() }}>
+    <form ref={form} className="lumaCreateRoomForm" onSubmit={e => { e.preventDefault(); void create() }}>
       <div className="lumaRoomSetup">
       <label className="lumaRoomName">工作室名称<input maxLength={60} value={title} disabled={busy} placeholder={defaultName} onChange={e => setTitle(e.target.value)} /></label>
       <fieldset disabled={busy}><legend>选择群成员 <small>至少 2 人</small></legend>
@@ -115,7 +118,7 @@ function readDraft(room: WorkRoom): Draft {
   return emptyDraft()
 }
 
-export function RoomConversation({ room, snapshot, state, names, refresh, close, openContacts, contactsOpen=false, files, changeFiles, active=true, forgetReplyMarks }: Props & { room: WorkRoom; files: File[]; active?:boolean; openContacts?():void; contactsOpen?:boolean; changeFiles(files: File[]): void; forgetReplyMarks?(removed:DeletedRecordIds):unknown }) {
+export function RoomConversation({ room, snapshot, state, names, refresh, close, directoryTrigger, files, changeFiles, active=true, forgetReplyMarks }: Props & { room: WorkRoom; files: File[]; active?:boolean; changeFiles(files: File[]): void; forgetReplyMarks?(removed:DeletedRecordIds):unknown }) {
   const [draft, setDraft] = useState(() => readDraft(room))
   const [service, setService] = useState(''), [error, setError] = useState(''), [sending, setSending] = useState(false)
   const [desktopTargets,setDesktopTargets] = useState<Record<string,string>>(()=>draft.requestId && draft.pendingWindows && typeof draft.pendingWindows==='object'
@@ -223,7 +226,7 @@ export function RoomConversation({ room, snapshot, state, names, refresh, close,
   return <><section className="lumaMessagesConversation lumaRoomConversation" aria-label="协作群对话">
     <header className="lumaMessageToolbar">
       <div className="lumaRoomNavigation">
-        {openContacts && <button type="button" className="lumaContactMobile" data-contact-trigger="directory" aria-label="联系人" title="联系人" aria-haspopup="dialog" aria-expanded={contactsOpen} onClick={openContacts}><List size={17} aria-hidden="true"/><span>联系人</span></button>}
+        {directoryTrigger}
         <button type="button" className="lumaContactMobile" data-contact-trigger="members" aria-label="成员与风格" title="成员与风格" aria-haspopup="dialog" aria-expanded={membersOpen} onClick={()=>setMembersOpen(true)}><UsersRound size={16} aria-hidden="true"/><span>成员与风格</span></button>
       </div>
       <div className="lumaEmployeeTitle"><RoomFaces ids={room.roleIds} skins={snapshot.employeeSkins}/><div><ContactTitle title={room.name} value={room.name} editable={snapshot.writable} save={async (name,previousName)=>{
@@ -298,10 +301,10 @@ export function RoomConversation({ room, snapshot, state, names, refresh, close,
       <div className="lumaContactSendRow lumaComposerDock">
         <ComposerActions files={files} native={dshAttachments} disabled={sending || !snapshot.writable} change={updateFiles} error={setError}/>
         <RoomMentionInput roomName={room.name} members={active && !dispatch && !target ? room.roleIds : []} aliases={aliases}
-          text={draft.text} disabled={sending || !snapshot.writable} change={text => saveDraft({...draft, text, requestId:''})}/>
+          text={draft.text} canSend={canSend} disabled={!snapshot.writable} readOnly={sending} change={text => saveDraft({...draft, text, requestId:''})}/>
         {running
         ? <button type="button" disabled={!snapshot.writable} onClick={() => void cancel(running.id)}>停止本轮</button>
-        : <button className="is-primary lumaComposerSubmit" aria-label="发送到群" disabled={!canSend} title="Ctrl / ⌘ + Enter 发送到群" aria-keyshortcuts="Control+Enter Meta+Enter" type="submit"><ArrowUp size={18} aria-hidden="true"/><span className="lumaActionLabel">发送到群</span></button>}</div>
+        : <button className="is-primary lumaComposerSubmit" aria-label="发送到群" disabled={!canSend} title={composerShortcutHint} aria-keyshortcuts="Enter Control+Enter Meta+Enter" type="submit"><ArrowUp size={18} aria-hidden="true"/><span className="lumaActionLabel">发送到群</span></button>}</div>
     </form></section>
     {workspace && active && !service && <RoleWorkspacePanel title={room.name} active={active} members={room.roleIds.map(id=>({id,name:names[id] ?? id,skin:snapshot.employeeSkins?.[id],config:state.roles[id]}))}
       eligibleIds={eligible} jobs={jobs} names={names} assignments={desktopTargets} canAssign={snapshot.writable && !sending && !running} canWrite={snapshot.writable}

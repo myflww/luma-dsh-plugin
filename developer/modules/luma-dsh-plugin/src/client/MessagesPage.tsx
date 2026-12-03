@@ -2,8 +2,8 @@ import { ReplyTools, ReplyToolsProvider, replyKey } from './ReplyTools.tsx'
 import { TranscriptFrame } from './TurnNavigator.tsx'
 import { readChatFiles, readSessionFiles } from './chat-file-reader.ts'
 import { acceptsImagesAndTextOnly, checkAttachmentBatch, inspectChatFile } from '../shared/chat-attachments.ts'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ArrowLeft, ArrowUp, BriefcaseBusiness, Check, CheckCheck, List, Mail, MessageCircle, MessagesSquare, Plus, Search, Settings2, Square, UserRoundPlus, UsersRound } from 'lucide-react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { ArrowUp, BriefcaseBusiness, Check, CheckCheck, Mail, MessageCircle, MessagesSquare, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Search, Settings2, Square, UserRoundPlus, UsersRound } from 'lucide-react'
 import { MESSAGE_CHARACTERS, type MessagesRuntime } from './messages-runtime.ts'
 import { ContactTitle } from './ContactTitle.tsx'
 import { ContactPopup } from './ContactPopup.tsx'
@@ -13,6 +13,7 @@ import { AgentMemoryPanel, AgentServicePanel, EmployeeFace, JobCard } from './Ag
 import { agentRequest, inProgress, useAgentDesk, type AgentJob, type AgentMode, type WorkRoom } from './agent-desk-api.ts'
 import { RoomConversation, RoomCreator } from './WorkRooms.tsx'
 import { AttachmentNames, ComposerActions, PendingAttachments, useAttachmentDrafts } from './ChatAttachments.tsx'
+import { MessageInput, composerShortcutHint } from './MessageInput.tsx'
 import './MessagesPage.css'
 import './AgentDesk.css'
 import './Contacts.css'
@@ -63,16 +64,51 @@ export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNati
     const timer = window.setTimeout(() => setSlowLookup(true), 3000)
     return () => window.clearTimeout(timer)
   }, [active, desk.state, desk.problem])
-  const [rosterOpen, setRosterOpen] = useState(false)
-  useEffect(()=>{if(!active)setRosterOpen(false)},[active])
+  const surface = useRef<HTMLElement>(null)
+  const composerInput = useRef<HTMLTextAreaElement>(null)
+  const rosterId = useId()
+  const rosterSearch = useRef<HTMLInputElement>(null)
+  const rosterTrigger = useRef<HTMLButtonElement>(null)
+  const focusAfterToggle = useRef<'search' | 'trigger' | null>(null)
+  const [compact, setCompact] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [docked, setDocked] = useState(() => {
+    try { return localStorage.getItem('luma.contacts.docked') === 'open' } catch { return false }
+  })
+  const rosterOpen = compact ? drawerOpen : docked
+  useLayoutEffect(() => {
+    const element = surface.current
+    if (!active || !element) return
+    const measure = () => setCompact((element.clientWidth || window.innerWidth) <= 680)
+    measure()
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : undefined
+    observer?.observe(element)
+    window.addEventListener('resize', measure)
+    return () => { observer?.disconnect(); window.removeEventListener('resize', measure) }
+  }, [active])
+  useEffect(() => { if (!active || !compact) setDrawerOpen(false) }, [active, compact])
+  function toggleRoster(open: boolean) {
+    focusAfterToggle.current = open ? 'search' : 'trigger'
+    if (compact) setDrawerOpen(open)
+    else {
+      setDocked(open)
+      try { localStorage.setItem('luma.contacts.docked', open ? 'open' : 'closed') } catch {}
+    }
+  }
+  useLayoutEffect(() => {
+    if (!active || !focusAfterToggle.current) return
+    const target = focusAfterToggle.current === 'search' ? rosterSearch : rosterTrigger
+    focusAfterToggle.current = null
+    target.current?.focus({ preventScroll: true })
+  }, [active, rosterOpen])
   const partners = MESSAGE_CHARACTERS.filter(role => unlockedEmployeeIds.includes(role.id))
   const visibleRoles = new Set(partners.map(role => role.id as string))
   const rooms = (desk.state?.rooms ?? []).filter(room => room.roleIds.every(id => visibleRoles.has(id)))
   const roomSupported = Array.isArray(desk.state?.rooms)
   function showRoom(room: WorkRoom | 'new' | null) {
-    setPanel(null); setRoomView(room); setRosterOpen(false);setWindowAssignment(undefined)
+    setPanel(null); setRoomView(room); setDrawerOpen(false);setWindowAssignment(undefined)
   }
-  useEffect(() => { setRoomView(null);setRosterOpen(false) }, [roleId, employeeVisit])
+  useEffect(() => { setRoomView(null);setDrawerOpen(false) }, [roleId, employeeVisit])
   const names = Object.fromEntries(MESSAGE_CHARACTERS.map(role => [role.id, contactDisplayName(state.preferences, role.id, role.name)]))
   const contactName = names[roleId] ?? state.profile.name
   const skins = state.employeeSkins ?? {}
@@ -126,6 +162,7 @@ export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNati
     : deskReady && (mode === 'team' ? teamReady : configured || defaultFileChat)
   const canSend = visibleRoles.has(roleId) && state.writable && !busy && !privateMailInTeam && (!!drafting.trim() || !!files.length) && !runningJob && serviceReady
   const serviceRole = serviceTarget?.owner === roleId ? serviceTarget.id : roleId
+  const submitLabel = mode === 'chat' ? '发送' : mode === 'team' ? '开始协作' : '分配任务'
   const [localRefresh, setLocalRefresh] = useState(0)
   const scrollFingerprint = (letters.at(-1)?.id ?? '') + jobs.map(job => [job.id, job.status, job.steps.map(step => step.output.length).join(',')].join(':')).join('|')
   function selectLocal(key:string) {
@@ -271,10 +308,10 @@ export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNati
     const items = [note, job && { text: job.steps.at(-1)?.output || job.text, time: job.createdAt },
       activeMessage && { text: activeMessage.text, time: activeMessage.time ?? 0 }].filter(item => item !== undefined)
     const latest = items.sort((a,b) => b.time - a.time)[0]
-    const draft = state.preferences.drafts[role.id]
+    const draft = state.preferences.drafts[role.id]?.trim()
     const activity = isRoleActive(role.id) && (onlyActive || !draft)
-    const text = activity ? activityPreview(activePrivate.get(role.id)) : draft ? '［草稿］' + draft : latest?.text || '暂无消息'
-    return { role, text, activity, time: activity ? activePrivate.get(role.id)?.createdAt ?? 0 : latest?.time ?? 0 }
+    const text = activity ? activityPreview(activePrivate.get(role.id)) : draft || latest?.text
+    return { role, text, activity, showDraft: Boolean(draft) && !activity, time: activity ? activePrivate.get(role.id)?.createdAt ?? 0 : latest?.time ?? 0 }
   }).sort((a,b) => b.time - a.time)
   const clockText = (time: number) => new Date(time).toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'})
   const search = query.trim().toLocaleLowerCase()
@@ -282,15 +319,17 @@ export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNati
   const matchingRooms = rooms.filter(room => (!onlyActive || activeRooms.has(room.id)) && room.name.toLocaleLowerCase().includes(search))
   const showRoomCreator = () => { if (partners.length < 2) onOpenRewards?.(); else showRoom('new') }
   useEffect(() => {
-    if (!active || (!panel && !rosterOpen)) return
-    function close(event: KeyboardEvent) { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) { setPanel(null); setRosterOpen(false) } }
+    if (!active || !panel) return
+    function close(event: KeyboardEvent) { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) setPanel(null) }
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
-  }, [active, panel, rosterOpen])
-  return <ReplyToolsProvider scope={JSON.stringify([active,roleId,preferred,roomView && typeof roomView==='object' ? roomView.id : roomView])} reactions={state.preferences.reactions} rate={state.writable ? runtime.setReaction : undefined}><section className={'lumaMessages lumaContacts' + (rosterOpen ? ' show-roster' : '')} aria-label="联系">
-    {rosterOpen && active && <ContactPopup kind="directory" label="联系人与群聊" close={()=>setRosterOpen(false)}>
-      <header><h1><MessagesSquare size={21} aria-hidden="true"/>联系</h1><button type="button" className="lumaContactMobile" onClick={() => setRosterOpen(false)}><ArrowLeft size={15} aria-hidden="true"/>返回对话</button></header>
-      <label className="lumaRosterSearch"><Search size={15} aria-hidden="true"/><input data-initial-focus type="search" aria-label="搜索联系人或群聊" placeholder="搜索联系人或群聊" value={query} onChange={event => setQuery(event.target.value)} /></label>
+  }, [active, panel])
+  const directoryTrigger = (!rosterOpen || compact) && <button type="button" ref={rosterTrigger} className="lumaRosterToggle" data-contact-trigger="directory"
+    aria-label="联系人" title="展开联系人" aria-controls={rosterOpen ? rosterId : undefined} aria-haspopup={compact ? 'dialog' : undefined}
+    aria-expanded={rosterOpen} onClick={() => toggleRoster(true)}><PanelLeftOpen size={18} aria-hidden="true"/></button>
+  const directory = <>
+      <header><h1><MessagesSquare size={21} aria-hidden="true"/>联系</h1><button type="button" className="lumaRosterToggle" title="收起联系人" aria-label="收起联系人" aria-expanded="true" aria-controls={rosterId} onClick={() => toggleRoster(false)}><PanelLeftClose size={18} aria-hidden="true"/></button></header>
+      <label className="lumaRosterSearch"><Search size={15} aria-hidden="true"/><input ref={rosterSearch} data-initial-focus type="search" aria-label="搜索联系人或群聊" placeholder="搜索联系人或群聊" value={query} onChange={event => setQuery(event.target.value)} /></label>
       <div className="lumaRosterFilters" role="group" aria-label="会话状态">
         <button type="button" aria-pressed={!onlyActive} onClick={() => setOnlyActive(false)}>全部</button>
         <button type="button" aria-pressed={onlyActive} onClick={() => setOnlyActive(true)}>进行中 <span>{activeCount}</span></button>
@@ -311,23 +350,33 @@ export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNati
           <span className="lumaContactPreview"><strong>{room.name}</strong><small data-activity={activeRooms.has(room.id)}>{activeRooms.has(room.id) ? activityPreview(activeRooms.get(room.id)) : preview}</small></span></button>
         })}
         {matching.length > 0 && <h2 className="lumaRosterSection">角色联系人</h2>}
-        {matching.map(({role,text,time,activity}) => <button type="button" key={role.id}
+        {matching.map(({role,text,time,activity,showDraft}) => <button type="button" key={role.id}
           className={!roomView && state.roleId === role.id ? 'is-selected' : ''} aria-pressed={!roomView && state.roleId === role.id} disabled={busy}
           onClick={() => openDirectoryRole(role.id)}>
-          <EmployeeFace id={role.id} skin={skins[role.id]} /><span className="lumaContactPreview"><strong>{names[role.id]}</strong><small data-activity={activity}>{text}</small></span>
+          <EmployeeFace id={role.id} skin={skins[role.id]} /><span className="lumaContactPreview"><strong>{names[role.id]}</strong>
+            {text && <small data-activity={activity} title={showDraft ? '草稿' : undefined}>
+              {showDraft && <><Pencil size={12} aria-hidden="true"/><span className="lumaSrOnly">草稿：</span></>}{text}
+            </small>}
+          </span>
           {time > 0 && <time dateTime={new Date(time).toISOString()}>{new Date(time).toDateString() === new Date().toDateString() ? clockText(time) : new Date(time).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})}</time>}
         </button>)}
         {!matching.length && !matchingRooms.length && <p>{onlyActive && !search ? (desk.problem ? '工作状态暂时无法读取。' : !desk.state ? '正在读取工作状态…' : '当前没有进行中的会话。') : '没有找到这个联系人或群聊'}</p>}
       </div>
       {onOpenRewards && partners.length < MESSAGE_CHARACTERS.length && <footer><button type="button" onClick={onOpenRewards}><UserRoundPlus size={15} aria-hidden="true"/>邀请新伙伴</button></footer>}
-    </ContactPopup>}
+    </>
+  return <ReplyToolsProvider scope={JSON.stringify([active,roleId,preferred,roomView && typeof roomView==='object' ? roomView.id : roomView])} reactions={state.preferences.reactions} rate={state.writable ? runtime.setReaction : undefined}><section ref={surface} className="lumaMessages lumaContacts" aria-label="联系">
+    {rosterOpen && active && (compact
+      ? <ContactPopup id={rosterId} kind="directory" label="联系人与群聊" close={() => toggleRoster(false)}>{directory}</ContactPopup>
+      : <aside id={rosterId} className="lumaMessagesRoster" aria-label="联系人与群聊" onKeyDown={event => {
+          if (event.key === 'Escape' && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); event.stopPropagation(); toggleRoster(false) }
+        }}>{directory}</aside>)}
     {roomView && desk.state && (roomView === 'new' || rooms.some(room => room.id === roomView.id)) ? (roomView === 'new'
-      ? <RoomCreator availableRoleIds={unlockedEmployeeIds} snapshot={state} state={desk.state} names={names} refresh={desk.refresh} close={() => showRoom(null)} onCreated={showRoom} />
-      : <RoomConversation key={roomView.id} active={active} room={rooms.find(room=>room.id===roomView.id) ?? roomView} snapshot={state} state={desk.state} names={names} refresh={desk.refresh} close={() => showRoom(null)} openContacts={() => setRosterOpen(true)} contactsOpen={rosterOpen} forgetReplyMarks={forgetReplyMarks}
+      ? <RoomCreator directoryTrigger={directoryTrigger} availableRoleIds={unlockedEmployeeIds} snapshot={state} state={desk.state} names={names} refresh={desk.refresh} close={() => showRoom(null)} onCreated={showRoom} />
+      : <RoomConversation key={roomView.id} active={active} room={rooms.find(room=>room.id===roomView.id) ?? roomView} snapshot={state} state={desk.state} names={names} refresh={desk.refresh} close={() => showRoom(null)} directoryTrigger={directoryTrigger} forgetReplyMarks={forgetReplyMarks}
           files={attachmentDrafts.filesFor(roomView.id)} changeFiles={next => attachmentDrafts.change(roomView.id, next)} />)
       : <div className="lumaMessagesConversation">
       <header className="lumaMessageToolbar">
-        <button type="button" className="lumaContactMobile" data-contact-trigger="directory" aria-haspopup="dialog" aria-expanded={rosterOpen} aria-label="联系人" title="联系人" onClick={() => setRosterOpen(true)}><List size={17} aria-hidden="true"/><span>联系人</span></button>
+        {directoryTrigger}
         <div className="lumaEmployeeTitle lumaPrivateIdentity"><EmployeeFace id={roleId} skin={skins[roleId]} /><div><ContactTitle key={roleId} title={contactName} defaultName={state.profile.name}
           value={state.preferences.contactAliases?.[roleId] ?? ''} editable={state.writable && !state.pending}
           save={async (value,previous)=>{ if (await runtime.setContactAlias(roleId,value,previous)!==true) throw Error(runtime.getSnapshot().problem || '联系人备注未保存。') }}/><span data-working={Boolean(runningJob || state.running)}>{runningJob && runningJob.mode !== 'chat' ? '正在工作…' : state.running || runningJob ? '正在回复…' : state.preferences.contactAliases?.[roleId] ? state.profile.name : '一对一聊天'}</span></div></div>
@@ -361,7 +410,11 @@ export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNati
         {showNative && state.loading && <p role="status">正在读取对话…</p>}
         {!letters.length && !(showNative ? state.messages.length : jobs.length) && !state.loading && <article className="lumaRoleIntroduction">
           <div className="lumaIntroPortrait"><EmployeeFigure id={roleId as ResidentId} skinId={skins[roleId]}/></div>
-          <div><h3>{contactName}</h3><p>发条消息，和{contactName}聊聊。</p></div>
+          <div><h3>{contactName}</h3>
+            <button type="button" className="lumaIntroCompose" onClick={() => composerInput.current?.focus()}>
+              <MessageCircle size={15} aria-hidden="true"/>{mode === 'chat' ? '写消息' : '写任务'}
+            </button>
+          </div>
         </article>}
         {[...jobs.map(job => ({time:job.createdAt, node:job.mode === 'chat' ? <div key={job.id} data-turn-key={job.id} data-turn-title={job.text.slice(0,64)}>
           <article className="lumaMessageBubble is-user"><div><header><strong>{state.preferences.userName}</strong><time>{clockText(job.createdAt)}</time></header><p data-transcript-author={state.preferences.userName}>{job.text}</p><AttachmentNames items={job.attachments}/><SentMark/></div></article>
@@ -417,17 +470,17 @@ export function MessagesPage({ runtime, active = true, employeeVisit, onOpenNati
             {mode!=='team' && visibleRoles.has(roleId) && <button type="button" disabled={fileSelectionDisabled || !deskReady} onClick={()=>setPanel('outlook')}><Mail size={16} aria-hidden="true"/>选择 Outlook 邮件</button>}
             {roomSupported && <button type="button" disabled={busy || !state.writable} onClick={showRoomCreator}><UserRoundPlus size={16} aria-hidden="true"/>{partners.length < 2 ? '邀请伙伴组群' : '拉群协作'}</button>}
           </ComposerActions>
-          <textarea aria-label="发送给角色的消息" placeholder={mode === 'chat' ? `对${contactName}说点什么…` : '描述任务和交付要求…'} value={state.preferences.drafts[state.roleId] ?? ''} maxLength={32000} rows={1}
+          <MessageInput inputRef={composerInput} canSend={canSend} aria-label="发送给角色的消息" placeholder={mode === 'chat' ? `对${contactName}说点什么…` : '描述任务和交付要求…'} value={drafting}
             onChange={event => {
               if (preferred && !chosen[roleId]) selectLocal(preferred)
               runtime.setDraft(event.target.value)
-            }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit() } }} />
+            }} />
           <button type="button" className="lumaRoleWorkShortcut" aria-label={mode === 'task' ? '切换到聊天' : '派发任务'} title={mode === 'task' ? '切换到聊天' : '派发任务'} aria-pressed={mode === 'task'} disabled={busy || !state.writable} onClick={() => {
             chooseMode(mode === 'task' ? 'chat' : 'task'); setPanel(null); setActionError('')
           }}>{mode === 'task' ? <MessageCircle size={18} aria-hidden="true"/> : <BriefcaseBusiness size={18} aria-hidden="true"/>}</button>
           {sendViaNative && state.running ? <button className="lumaComposerStop" type="button" aria-label="停止生成" title="停止生成" disabled={state.pending} onClick={() => { void runtime.stop() }}><Square size={15} fill="currentColor" aria-hidden="true"/></button>
             : runningJob ? <button className="lumaComposerStop" type="button" aria-label="停止任务" title="停止任务" disabled={!state.writable} onClick={() => void cancel(runningJob.id)}><Square size={15} fill="currentColor" aria-hidden="true"/></button>
-            : <button className="is-primary lumaComposerSubmit" type="submit" title={mode==='chat'?'发送（Ctrl / ⌘ + Enter）':mode==='team'?'开始协作':'分配任务'} aria-label={mode==='chat'?'发送':mode==='team'?'开始协作':'分配任务'} aria-keyshortcuts="Control+Enter Meta+Enter" disabled={!canSend}><ArrowUp size={20} strokeWidth={2.6} aria-hidden="true"/></button>}</div>
+            : <button className="is-primary lumaComposerSubmit" type="submit" title={mode === 'chat' ? composerShortcutHint : submitLabel + '（' + composerShortcutHint + '）'} aria-label={submitLabel} aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled={!canSend}><ArrowUp size={20} strokeWidth={2.6} aria-hidden="true"/></button>}</div>
       </form>
     </div>}
     {panel==='mail' && !roomView && active && <MailTaskPicker key={roleId} name={contactName} configured={configured}

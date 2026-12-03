@@ -11,7 +11,7 @@
 .lumaContacts button { color:var(--luma-accent); border-color:var(--contact-border); }
 .lumaContacts :is(button,input,textarea,select,summary):focus-visible { outline:2px solid var(--contact-accent); outline-offset:2px; }
 .lumaContacts .lumaMessagesRoster {
-  width:clamp(196px,20%,264px); gap:14px; padding:18px 12px 12px;
+  width:clamp(216px,24%,320px); gap:14px; padding:18px 12px 12px;
   background:var(--luma-paper); border-color:var(--contact-border);
 }
 .lumaContacts .lumaMessagesRoster > header { display:flex; justify-content:space-between; align-items:center; padding:0 4px; }
@@ -21,7 +21,8 @@
   display:flex; gap:8px; align-items:center; background:var(--luma-surface); border:1px solid var(--contact-border);
   padding:0 12px; border-radius:20px; color:var(--contact-faint);
 }
-.lumaContacts .lumaRosterSearch:focus-within { border-color:var(--contact-accent); }
+.lumaContacts .lumaRosterSearch:focus-within { border-color:var(--contact-accent); box-shadow:0 0 0 1px var(--contact-accent); }
+.lumaMessagesRoster .lumaRosterSearch input[type=search]:focus-visible { outline:none; }
 .lumaContacts .lumaRosterSearch input { flex:1; width:0; padding:8px 0; border:0; font-size:12px; background:transparent; outline:0; }
 .lumaContacts .lumaRosterSearch input::placeholder { color:var(--contact-faint); }
 .lumaRosterFilters { display:flex; align-items:center; gap:5px; }
@@ -42,6 +43,7 @@
 .lumaContacts .lumaContactPreview :is(strong,small) { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .lumaContacts .lumaContactPreview strong { font-size:13px; line-height:1.4; }
 .lumaContacts .lumaContactPreview small { font-size:11px; line-height:1.5; color:var(--contact-faint); }
+.lumaContacts .lumaContactPreview small svg { vertical-align:-2px; margin-inline-end:4px; color:var(--contact-accent); }
 .lumaContacts .lumaContactPreview small[data-activity=true] { color:var(--contact-accent); }
 .lumaContacts .lumaMessagesCharacters time { align-self:flex-start; margin-top:3px; font-variant-numeric:tabular-nums; font-size:10px; color:var(--contact-faint); }
 .lumaContacts .lumaContactGroupFaces { display:block; position:relative; width:37px; height:37px; flex:none; }
@@ -92,6 +94,11 @@
   min-height:36px; white-space:nowrap; border-radius:12px; padding:5px 9px;
 }
 .lumaContacts .lumaContactMobile span { font:inherit; color:inherit; }
+.lumaContacts .lumaRosterToggle {
+  flex:none; display:grid; place-items:center; justify-self:start; width:36px; height:36px;
+  padding:0; border-radius:10px; color:var(--contact-accent); background:var(--luma-surface);
+}
+.lumaContacts .lumaRosterToggle:hover { background:var(--luma-accent-soft); }
 .lumaRoomNavigation { display:flex; align-items:center; gap:5px; justify-self:start; }
 .lumaContactPopup {
   position:fixed; inset:var(--popup-top) auto auto var(--popup-left); margin:0; box-sizing:border-box;
@@ -115,7 +122,8 @@
 .lumaIntroPortrait::before { content:""; position:absolute; inset:auto 6% 0; height:38%; border-radius:50%; background:var(--luma-surface-muted); }
 .lumaIntroPortrait svg { display:block; position:relative; width:100%; height:clamp(100px,22cqi,150px); }
 .lumaRoleIntroduction h3 { margin:0 0 7px; color:var(--contact-ink); font-size:clamp(17px,2.6cqi,21px); }
-.lumaRoleIntroduction p { margin:0; max-width:32em; color:var(--luma-muted); line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+.lumaContacts .lumaIntroCompose { display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:4px 10px; border:1px solid var(--contact-border); border-radius:16px; color:var(--contact-accent); background:var(--luma-surface); font-size:13px; }
+.lumaContacts .lumaIntroCompose:hover { border-color:var(--contact-accent); background:var(--luma-accent-soft); }
 .lumaContacts .lumaMessageHistory.is-novel .lumaRoleIntroduction { display:block; }
 .lumaContacts .lumaMessageHistory.is-novel .lumaIntroPortrait { display:none; }
 .lumaContacts .lumaMessageBubble { max-width:1180px; gap:8px; margin:0 auto 13px; }
@@ -136,7 +144,8 @@
   display:flex; flex-wrap:nowrap; align-items:flex-end; gap:6px; box-sizing:border-box; margin:0;
   padding:6px; border:1px solid var(--luma-line); border-radius:25px; background:var(--luma-surface); box-shadow:0 2px 7px #2544470a;
 }
-.lumaContacts .lumaComposerDock:focus-within { border-color:var(--luma-accent); box-shadow:0 0 0 2px #deefe9; }
+.lumaContacts .lumaMessageComposer .lumaComposerDock:has(> textarea:focus) { outline:2px solid var(--contact-accent); outline-offset:0; }
+.lumaContacts .lumaMessageComposer .lumaComposerDock > textarea:focus-visible { outline:none; }
 .lumaContacts .lumaComposerActionList button { display:flex; align-items:center; gap:9px; }
 .lumaContacts .lumaComposerActionList button > svg:last-child:not(:first-child) { margin-left:auto; }
 .lumaContacts .lumaContactTools > button:is(:hover:enabled,:focus-visible)::after {
@@ -207,7 +216,4 @@
   .lumaContacts .lumaEmployeeTitle .lumaMessageAvatar { width:31px; height:31px; }
   .lumaContacts .lumaComposerDock .lumaRoleWorkShortcut span { display:none; }
   .lumaContacts .lumaComposerDock > button { padding-inline:7px; }
-}
-@container luma-conversation (max-width:689px) {
-  .lumaContacts .lumaContactMobile[data-contact-trigger=directory] span { display:none; }
 }

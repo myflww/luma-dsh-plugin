@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
 /** A native modal keeps keyboard and pointer focus out of the live conversation. */
-export function ContactPopup({kind, label, children, close}:{
-  kind:'directory'|'members'; label:string; children:ReactNode; close():void
+export function ContactPopup({id, kind, label, children, close}:{
+  id?:string; kind:'directory'|'members'; label:string; children:ReactNode; close():void
 }) {
   const ref=useRef<HTMLDialogElement>(null)
   useLayoutEffect(()=>{
     const dialog=ref.current!
-    const surface=dialog.closest<HTMLElement>('.lumaContacts') ?? dialog.closest<HTMLElement>('.lumaRoomConversation')!
+    const surface=dialog.closest<HTMLElement>('.lumaRoomConversation, .lumaContacts')!
     const selector='[data-contact-trigger="'+kind+'"]'
     const trigger=surface.querySelector<HTMLElement>(selector)
     function position() {
@@ -38,10 +38,14 @@ export function ContactPopup({kind, label, children, close}:{
       })
     }
   },[kind])
-  return <dialog ref={ref} aria-label={label}
+  return <dialog ref={ref} id={id} aria-label={label}
     className={'lumaContactPopup '+(kind==='directory'?'lumaMessagesRoster':'lumaStudioMembers')}
     onCancel={event=>{event.preventDefault();close()}}
-    onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close()}}}
+    onKeyDown={event=>{
+      if(event.key==='Escape' && !event.nativeEvent.isComposing && event.nativeEvent.keyCode!==229) {
+        event.preventDefault();event.stopPropagation();close()
+      }
+    }}
     onClick={event=>{
       if(event.target!==event.currentTarget)return
       const rect=event.currentTarget.getBoundingClientRect()
