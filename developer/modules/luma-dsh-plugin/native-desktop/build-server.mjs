@@ -82,7 +82,7 @@ for (const preset of Object.keys(employees)) {
     const look=looks[key]
     if(!look || look.count!==25 || !look.eyesSrc)throw Error('Missing desktop gaze artwork for '+key)
     const pickups=pickupStrips[key],layers=pickupLayers[key]
-    const extraPickup=key==='longmama-base'||key==='lu-mi-base'||key==='lu-mi-v1'
+    const extraPickup=key==='gemini-v1'||key==='longmama-base'||key==='lu-mi-base'||key==='lu-mi-v1'
     if(extraPickup && (pickups?.count!==80 || layers?.count!==24))throw Error('Missing dragon pickup artwork')
     petArt[key]={strips,poses:{...pose,path:pose.src.slice(1),gestures:{...gesture,path:gesture.src.slice(1)},
         ...(extraPickup ? {pickups:{...pickups,path:pickups.src.slice(1)},layers:{...layers,path:layers.src.slice(1)}} : {}),

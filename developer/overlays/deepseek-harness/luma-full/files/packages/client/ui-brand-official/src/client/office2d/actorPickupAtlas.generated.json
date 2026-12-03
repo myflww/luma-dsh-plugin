@@ -55,5 +55,24 @@
     "sha256": "1427005236dbd86c8aae171c496c47d1480661a8476aa25a9c4c3d8b80aefe91",
     "columns": 8,
     "count": 80
+  },
+  "gemini-v1": {
+    "cell": [
+      384,
+      336
+    ],
+    "figureHeight": 256,
+    "foot": [
+      188,
+      300
+    ],
+    "grip": [
+      192,
+      60
+    ],
+    "src": "/luma-office/luma-plugin-art/pickup-variants/gemini-v1.2e96d455eee0.png",
+    "sha256": "2e96d455eee0506d1012ab903da675cba8e6adbc0fd02aa84d56eeed144f72b8",
+    "columns": 8,
+    "count": 80
   }
 }

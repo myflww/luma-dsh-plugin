@@ -72,7 +72,7 @@ def check_pickup_art(public, pose_index, counts):
         json.loads(pose_index.with_name(name + ".generated.json").read_text(encoding="utf8"))
         for name in ("actorPoseAtlas", "actorPickupAtlas", "actorPickupLayers")
     ]
-    if set(variants) != {"longmama-base","lu-mi-base","lu-mi-v1"} or set(layers) != set(variants):
+    if set(variants) != {"longmama-base","lu-mi-base","lu-mi-v1","gemini-v1"} or set(layers) != set(variants):
         raise ValueError("pickup costume coverage differs from standing art")
     for key in variants:
         base, extra, rig = standing[key], variants[key], layers[key]

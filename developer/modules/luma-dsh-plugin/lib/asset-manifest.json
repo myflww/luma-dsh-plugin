@@ -7735,9 +7735,9 @@
     "sha256": "02d7b04307ed9f54f32757bafec70eac70e9ef7bbba9336e0b3fccd762e1bd96"
   },
   {
-    "path": "luma-office/assets/gemini-skin-v1-sleep.0b726b5de0d7.png",
-    "bytes": 2287243,
-    "sha256": "0b726b5de0d75f75b3f197ece9eabbe90466bf50ab67a513a0affec40c674720"
+    "path": "luma-office/assets/gemini-skin-v1-sleep.d53dd273fe62.png",
+    "bytes": 823497,
+    "sha256": "d53dd273fe6206469330b3510639bbef815c88e56df12a2d2106946f4c3be7f3"
   },
   {
     "path": "luma-office/assets/gemini-skin-v1-typing-back-left.0ea1dd204f8b.png",
@@ -9380,11 +9380,6 @@
     "bytes": 4017835
   },
   {
-    "path": "luma-office/luma-plugin-art/actor-poses/gemini-v1.0294055bf39c.png",
-    "sha256": "0294055bf39c0555566c5d1e6b47f3aea48683afe49b5b13f52264d5fe0ed2c8",
-    "bytes": 4186703
-  },
-  {
     "path": "luma-office/luma-plugin-art/actor-poses/grok-v1.84cc94960f4e.png",
     "sha256": "84cc94960f4e8dbc53dec60e5a6146779a747b380d1ed6bb061d8304744c08a9",
     "bytes": 4383215
@@ -9433,11 +9428,6 @@
     "path": "luma-office/luma-plugin-art/idle-gestures/claude-v1.e5bee5ffce29.png",
     "sha256": "e5bee5ffce2959e265bbb4e7955e1373a001f786d5bf9f92a873b0b5e12e06a6",
     "bytes": 1191360
-  },
-  {
-    "path": "luma-office/luma-plugin-art/idle-gestures/gemini-v1.32f645b3a480.png",
-    "sha256": "32f645b3a480e50f5f2fd736ea6d5a3bb6826d8a8a763a131128b6c5d1b20967",
-    "bytes": 1264333
   },
   {
     "path": "luma-office/luma-plugin-art/idle-gestures/grok-v1.5897388fd12d.png",
@@ -9510,19 +9500,9 @@
     "bytes": 341824
   },
   {
-    "path": "luma-office/luma-plugin-art/gait-26042ba5b764.3fbeead54843.png",
-    "sha256": "3fbeead54843c07b81e224a49ca85f0d8b90c6c30d7d5f383be1d7d569308419",
-    "bytes": 314610
-  },
-  {
     "path": "luma-office/luma-plugin-art/gait-271b9d6075e7.97835356074a.png",
     "sha256": "97835356074abc1fbb670ef2a374e9b4cca5ee797b742cff636332460d9e198d",
     "bytes": 358333
-  },
-  {
-    "path": "luma-office/luma-plugin-art/gait-2e445d3ab2ad.be41e43bb46d.png",
-    "sha256": "be41e43bb46da0eb7468c4c9ed270aa5c052b7213ec6b0c5ff33f92a47206986",
-    "bytes": 314339
   },
   {
     "path": "luma-office/luma-plugin-art/gait-326123eebaf9.9027f1f76b98.png",
@@ -9538,11 +9518,6 @@
     "path": "luma-office/luma-plugin-art/gait-3ebbf5642f8b.42c19437427e.png",
     "sha256": "42c19437427e7393cb0118efa34af2ebcdc6ab5a2452ec715fbb972954e7f472",
     "bytes": 362906
-  },
-  {
-    "path": "luma-office/luma-plugin-art/gait-3f337f7fcd89.a7950d02aa69.png",
-    "sha256": "a7950d02aa69f1ea4b0bb161887079138c5ea7cde1d8a376faf3ae7659489ad1",
-    "bytes": 304132
   },
   {
     "path": "luma-office/luma-plugin-art/gait-3fd810465e0f.6e6525516f93.png",
@@ -9658,11 +9633,6 @@
     "path": "luma-office/luma-plugin-art/gait-c5e2842f295d.abe5ecfd238e.png",
     "sha256": "abe5ecfd238efc961d036ea7ec44ff6170a375d97150a3f3927a1096c894e75c",
     "bytes": 331870
-  },
-  {
-    "path": "luma-office/luma-plugin-art/gait-dd349936ef98.8eb92aad81c8.png",
-    "sha256": "8eb92aad81c8d133c26840fed8d60528feff4595d8b60a6c62282790029d3aef",
-    "bytes": 326634
   },
   {
     "path": "luma-office/luma-plugin-art/gait-e394724fcf22.566e453ef133.png",
@@ -9808,16 +9778,6 @@
     "path": "luma-office/luma-plugin-art/actor-look/claude-v1-eyes.2f422b585b62.png",
     "bytes": 731795,
     "sha256": "2f422b585b62a29adeb267fa40938f1ff1a4936996c77aa1a0b9da16e57d5f5a"
-  },
-  {
-    "path": "luma-office/luma-plugin-art/actor-look/gemini-v1.e27d58456aaf.png",
-    "bytes": 1171523,
-    "sha256": "e27d58456aafb6541ac8dae85f03d749dfa241f457c06065beeb7c7616d385c8"
-  },
-  {
-    "path": "luma-office/luma-plugin-art/actor-look/gemini-v1-eyes.79b54664319a.png",
-    "bytes": 591571,
-    "sha256": "79b54664319a8a18a61f8d1305737b621228a8fff13ba6b3bcef93d0e1646cfb"
   },
   {
     "path": "luma-office/luma-plugin-art/actor-look/grok-v1.1b52ffda0ba8.png",
@@ -10128,5 +10088,55 @@
     "path": "luma-office/luma-plugin-art/actor-look/lu-mi-v1-eyes.74014881569d.png",
     "bytes": 683919,
     "sha256": "74014881569d9c68c69a79d108a5c6df34f154537426bd4f57731a083021c927"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/idle-gestures/gemini-v1.ac3c4ceba393.png",
+    "sha256": "ac3c4ceba3931f975b68b30c2a34fda4d22e58648a139402744d7275e6b7f3c1",
+    "bytes": 1101408
+  },
+  {
+    "path": "luma-office/luma-plugin-art/actor-look/gemini-v1.5625fa6f6832.png",
+    "bytes": 1069172,
+    "sha256": "5625fa6f68321b0bb8c5cb77b731e29b4632a5b538af7714c027baa89ffcf341"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/actor-look/gemini-v1-eyes.d032bad91fcd.png",
+    "bytes": 727308,
+    "sha256": "d032bad91fcdf2ddb940a02ae970de098700b375386507739c953755fb876d86"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-2e445d3ab2ad.bbb7bedac5c3.png",
+    "sha256": "bbb7bedac5c3d207cdf61c2f4debd83dbd37bcad08b2c786cbf9f9116e324afe",
+    "bytes": 1772683
+  },
+  {
+    "path": "luma-office/luma-plugin-art/pickup-variants/gemini-v1.2e96d455eee0.png",
+    "bytes": 4139864,
+    "sha256": "2e96d455eee0506d1012ab903da675cba8e6adbc0fd02aa84d56eeed144f72b8"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/pickup-layers/gemini-v1.076eba18bab1.png",
+    "bytes": 496920,
+    "sha256": "076eba18bab1a878b8622f268764957886360589487f0776f5a8cf053bdea245"
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-3f337f7fcd89.55bd164c4f94.png",
+    "sha256": "55bd164c4f94c61279f846312781ef87ef41e25a52f8c9d10ebfe641c67b3450",
+    "bytes": 908787
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-dd349936ef98.382f835fb90c.png",
+    "sha256": "382f835fb90c146e7a628f95e4bd9772a04e4395299101a59309e968c7f99f6d",
+    "bytes": 941307
+  },
+  {
+    "path": "luma-office/luma-plugin-art/gait-26042ba5b764.ea6a3b95ced4.png",
+    "sha256": "ea6a3b95ced40a9e6a6e238ac6f30658e488dfea7f7f9298c42b4210bff7763d",
+    "bytes": 1680477
+  },
+  {
+    "path": "luma-office/luma-plugin-art/actor-poses/gemini-v1.84dbcf1568b4.png",
+    "bytes": 3312254,
+    "sha256": "84dbcf1568b433cb9acfd373f9842619bd884ee4fe23561bef5a3d915bdc14e3"
   }
 ]

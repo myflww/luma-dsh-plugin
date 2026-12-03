@@ -11,9 +11,9 @@ $ErrorActionPreference = 'Stop'
 if (![string]::IsNullOrEmpty($SourceDirectory)) { $SourceDirectory = [IO.Path]::GetFullPath($SourceDirectory) } else { $SourceDirectory = $PSScriptRoot }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $repo = 'myflww/luma-dsh-plugin'
-$version = '0.6.9'
+$version = '0.6.10'
 $catalogName = "Luma-DSH-$version-Files.json"
-$catalogDigest = '2563d43718fca820d146a48a4b29949018cfdc97eec8da7b461d99af6820f457'
+$catalogDigest = '92241a69e9c8b40b96db4986a6123887b005de36b01e0b09705e7252574e4c92'
 $root = [IO.Directory]::CreateDirectory([IO.Path]::GetFullPath($Directory)).FullName
 $final = Join-Path $root "DesktopPlugin-$version"
 $cache = Join-Path $root 'Downloads'

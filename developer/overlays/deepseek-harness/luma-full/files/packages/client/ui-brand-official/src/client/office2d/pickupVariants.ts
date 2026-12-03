@@ -4,7 +4,7 @@ const bags = new Map<string, { remaining: PickupVariant[]; last?: PickupVariant 
 
 /** Only the restored historical default costume ships multiple illustrated lifts. */
 export function hasPickupVariants(role: string, skinId?: string): boolean {
-  return role === 'longmama' && !skinId || role === 'lu-mi' && (!skinId || skinId === 'skin.lu-mi.v1')
+  return role === 'gemini' && (!skinId || skinId === 'skin.gemini.v1') || role === 'longmama' && !skinId || role === 'lu-mi' && (!skinId || skinId === 'skin.lu-mi.v1')
 }
 
 // Draw only after this costume's gesture becomes a lift, never on a click.

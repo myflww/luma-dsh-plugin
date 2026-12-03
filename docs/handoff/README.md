@@ -1,4 +1,10 @@
-# Luma 0.6.9 美术交接
+# Luma 美术交接
+
+## 0.6.10 吉米
+
+[常驻站姿原画](../../developer/modules/luma-dsh-plugin/art/actor-poses-keys/standing/gemini-v1.png) · [办公室同框](../images/0.6.10/gemini-office.png) · [拖拽回放](../images/0.6.10/gemini-drag.gif) · [四向与驻足](../images/0.6.10/gemini-motion.webp)
+
+## 0.6.9 龙妈妈与陆弥
 
 龙妈妈原装恢复银白长发、双角、银玫瑰、双翼、前开白紫裙和紫尾。陆弥沿用已确认的两套衣装，短披肩装常驻时以颈部为支点扶正头部，双眼恢复水平，两角的中点对正颈部。经典卧室的绿椅单独校正了龙妈妈的裙摆与脚向、鲸鱼娘原装的尾鳍，以及陆弥披肩装的后摆。全部 14 套衣装在床上使用对应的袜子、连裤袜或赤足，离床切回穿鞋姿态。 [夜间卧室同机位对照](../images/0.6.9/lumi-upright.jpg)
 

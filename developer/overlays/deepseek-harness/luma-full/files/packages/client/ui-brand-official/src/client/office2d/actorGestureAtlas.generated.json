@@ -282,15 +282,15 @@
     ],
     "figureHeight": 256,
     "foot": [
-      191,
+      188,
       300
     ],
     "grip": [
       192,
       60
     ],
-    "src": "/luma-office/luma-plugin-art/idle-gestures/gemini-v1.32f645b3a480.png",
-    "sha256": "32f645b3a480e50f5f2fd736ea6d5a3bb6826d8a8a763a131128b6c5d1b20967",
+    "src": "/luma-office/luma-plugin-art/idle-gestures/gemini-v1.ac3c4ceba393.png",
+    "sha256": "ac3c4ceba3931f975b68b30c2a34fda4d22e58648a139402744d7275e6b7f3c1",
     "columns": 8,
     "count": 16,
     "actions": [

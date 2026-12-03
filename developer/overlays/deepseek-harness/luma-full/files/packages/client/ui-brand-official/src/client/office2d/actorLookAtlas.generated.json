@@ -142,31 +142,31 @@
     ],
     "figureHeight": 256,
     "foot": [
-      191,
+      188,
       300
     ],
     "grip": [
       192,
       60
     ],
-    "src": "/luma-office/luma-plugin-art/actor-look/gemini-v1.e27d58456aaf.png",
-    "sha256": "e27d58456aafb6541ac8dae85f03d749dfa241f457c06065beeb7c7616d385c8",
+    "src": "/luma-office/luma-plugin-art/actor-look/gemini-v1.5625fa6f6832.png",
+    "sha256": "5625fa6f68321b0bb8c5cb77b731e29b4632a5b538af7714c027baa89ffcf341",
     "columns": 5,
     "count": 25,
     "neutralIndex": 12,
-    "eyesSrc": "/luma-office/luma-plugin-art/actor-look/gemini-v1-eyes.79b54664319a.png",
-    "eyesSha256": "79b54664319a8a18a61f8d1305737b621228a8fff13ba6b3bcef93d0e1646cfb",
+    "eyesSrc": "/luma-office/luma-plugin-art/actor-look/gemini-v1-eyes.d032bad91fcd.png",
+    "eyesSha256": "d032bad91fcdf2ddb940a02ae970de098700b375386507739c953755fb876d86",
     "eyeCenter": [
-      190.5,
-      133.0
+      189.5,
+      137.5
     ],
     "eyesOrigin": [
-      164,
-      125
+      161,
+      127
     ],
     "eyesCell": [
-      54,
-      18
+      59,
+      24
     ]
   },
   "grok-v1": {

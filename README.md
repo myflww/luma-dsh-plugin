@@ -8,7 +8,13 @@
 
 本版的角色定稿、验收记录和下次接手入口见[最新版美术交接](docs/handoff/README.md)。
 
-## 本版角色美术
+## 吉米的新造型
+
+吉米的折光面罩下露出圆圆的紫眼睛，双手轻搭在裙腰前。拖动她时可以看到单膝提起、自然悬垂、侧身平衡三种姿势。她走动时会迈小步，停下来偶尔会扶一扶面罩，或用指尖描星轨。桌宠表演、睡觉和看手机也用了这套造型。
+
+![吉米与同伴在办公室](docs/images/0.6.10/gemini-office.png)
+
+## 0.6.9 角色美术
 
 ![龙妈妈原皮的动作对照](docs/images/0.6.9/dragon-actions.jpg)
 
@@ -44,7 +50,7 @@
 ## Windows 首次安装
 
 1. 安装并打开一次 **DeepSeek Harness Desktop**，让宿主建立桌面档案。[DeepSeek Harness 项目](https://github.com/deepseek-ai/deepseek-harness)
-2. 下载 **Luma-DSH-0.6.9-Installer.zip**，完整解压后双击 **Install-Luma-DSH.cmd**。安装器会下载本次发行的完整资源分卷，逐个核对校验值。[最新版发行页](https://github.com/myflww/luma-dsh-plugin/releases/latest)
+2. 下载 **Luma-DSH-0.6.10-Installer.zip**，完整解压后双击 **Install-Luma-DSH.cmd**。安装器会下载本次发行的完整资源分卷，逐个核对校验值。[最新版发行页](https://github.com/myflww/luma-dsh-plugin/releases/latest)
 3. 重新打开 DSH，在侧栏选择「Luma 办公室」。新档只有鲸鱼娘。下班后可以从办公室左下角直接去她的卧室。想开第一包卡时，打开「收藏」领取新册礼，再选择卡包。[安装、离线升级与回退](docs/guide.md)
 
 ## 工位、卧室与桌宠

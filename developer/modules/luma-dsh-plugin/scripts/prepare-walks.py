@@ -239,7 +239,7 @@ def pack_interpolated(asset, stage, registered, samples, timings):
     return pack_atlas(asset, stage, atlas, cell_w, cell_h, cols, count, timings)
 
 
-def compile_painted(asset, stage, painted, original):
+def compile_painted(asset, stage, painted, interpolate):
     row = ("down", "left", "up", "right").index(asset["direction"])
     keys = painted_keys(painted)[row*4:row*4+4]
     keys=register(keys)
@@ -253,7 +253,7 @@ def compile_painted(asset, stage, painted, original):
         if asset["direction"] in ("left", "right"):
             frame = profile_depth(frame, asset["direction"], i)
         frames.append(frame)
-    if original:
+    if interpolate:
         # The catalog still owns elapsed time and screen-space calibration.
         # Advance through four new contact/passing drawings per existing loop.
         timings = [duration / 2 for duration in asset["durations"] for _ in range(2)]
@@ -281,7 +281,7 @@ def compile_strip(asset, stage):
     original = asset["costume"].startswith("lu-mi-")
     historical = asset["costume"] == "longmama-base"
     if painted.is_file() and not historical:
-        return compile_painted(asset, stage, painted, original)
+        return compile_painted(asset, stage, painted, original or asset["costume"] == "gemini-v1")
     source = Path(asset["src"])
     if hashlib.sha256(source.read_bytes()).hexdigest() != asset["sha"]:
         raise ValueError("Source hash mismatch: " + asset["id"])

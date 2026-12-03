@@ -291,21 +291,21 @@ export const EXTENDED_SKIN_PACKS = {
       }
     },
     "sleep": {
-      "file": "gemini-skin-v1-sleep.0b726b5de0d7.png",
-      "sha256": "0b726b5de0d75f75b3f197ece9eabbe90466bf50ab67a513a0affec40c674720",
-      "texturePath": "res://assets/skins/gemini-skin-v1-sleep.0b726b5de0d7.png",
+      "file": "gemini-skin-v1-sleep.d53dd273fe62.png",
+      "sha256": "d53dd273fe6206469330b3510639bbef815c88e56df12a2d2106946f4c3be7f3",
+      "texturePath": "res://assets/skins/gemini-skin-v1-sleep.d53dd273fe62.png",
       "contactUVs": {
         "backOfHead": {
-          "x": 0.7747395833,
-          "y": 0.234375
+          "x": 0.805422648,
+          "y": 0.366826156
         },
         "hips": {
-          "x": 0.5787760417,
-          "y": 0.58203125
+          "x": 0.45215311,
+          "y": 0.752791069
         },
         "feetCenter": {
-          "x": 0.189453125,
-          "y": 0.8916015625
+          "x": 0.217703349,
+          "y": 0.912280702
         }
       },
       "fullExportedCanvasUV": true
@@ -672,17 +672,17 @@ export const EXTENDED_SKIN_ASSET_RECORDS = {
   "employee.gemini.skin.v1.sleep": {
     "id": "employee.gemini.skin.v1.sleep",
     "kind": "actor-static",
-    "file": "gemini-skin-v1-sleep.0b726b5de0d7.png",
-    "sha256": "0b726b5de0d75f75b3f197ece9eabbe90466bf50ab67a513a0affec40c674720",
-    "bytes": 2287243,
+    "file": "gemini-skin-v1-sleep.d53dd273fe62.png",
+    "sha256": "d53dd273fe6206469330b3510639bbef815c88e56df12a2d2106946f4c3be7f3",
+    "bytes": 823497,
     "dimensions": {
-      "width": 1536,
-      "height": 1024
+      "width": 1254,
+      "height": 627
     },
     "alpha": true,
-    "texturePath": "res://assets/skins/gemini-skin-v1-sleep.0b726b5de0d7.png",
-    "source": "design/characters/gemini-grok-production-20261002/gemini/costume1-static-sleep-v1/native-preparation-v1/assets/gemini-costume1-sleep.0b726b5de0d7.png",
-    "decodedRgbaBytes": 6291456
+    "texturePath": "res://assets/skins/gemini-skin-v1-sleep.d53dd273fe62.png",
+    "source": "art/release-assets/luma-office/assets/gemini-skin-v1-sleep.d53dd273fe62.png",
+    "decodedRgbaBytes": 3145032
   },
   "employee.gemini.skin.v1.walk.left": {
     "id": "employee.gemini.skin.v1.walk.left",

@@ -6,7 +6,7 @@ import { getWalkAtlas, sampleWalkAtlas } from '../../../overlays/deepseek-harnes
 import { OFFICE_SILHOUETTES } from '../../../overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/officeSilhouettes.generated.ts'
 import { BEDROOM_FLOORS, bedroomFootAt, bedroomTravelAt, createBedroomRoutine } from '../src/client/bedroom-routine.ts'
 
-it('preserves the installed gait for peers and each original pose and exposure for Lu Mi', () => {
+it('keeps each costume on its authored walk cycle, including interpolated Lu Mi and Gemini steps', () => {
   const ids = ['shan','lu-mi','bai-shuangming','jingyuniang','longmama','claude','gemini','grok']
   for (const id of ids) for (const skin of [undefined,'skin.'+id+'.v1']) {
     const catalog = getEmployeeCatalogWithSkin(id,skin)!
@@ -14,7 +14,7 @@ it('preserves the installed gait for peers and each original pose and exposure f
       const atlas = getWalkAtlas(asset)!
       const strip = getOfficeAsset(asset).frameStrip!
       const timeline = createOfficeFrameTimeline(strip)
-      if(id==='lu-mi'){
+      if(id==='lu-mi' || id==='gemini'){
         expect(atlas.sourceSha256).toBe(getOfficeAsset(asset).sha256)
         expect(atlas.count).toBe(timeline.order.length*2)
         expect(atlas.frameDurationsMs).toEqual(timeline.durations.flatMap(d=>[d/2,d/2]))

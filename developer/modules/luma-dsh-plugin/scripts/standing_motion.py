@@ -23,7 +23,7 @@ RHYTHMS = {
     'bai-shuangming-v1':   Rhythm( 1, 0.8,-1.0, 0.8, 0.5, 1.1, 162, 12),
     'claude-base':         Rhythm(-1, 1.4, 1.4, 1.1, 1.1, 1.8, 134, 14),
     'claude-v1':           Rhythm( 1, 1.2,-1.2, 0.9, 1.0, 1.4, 148, 18),
-    'gemini-v1':           Rhythm( 1, 0.9,-1.3, 0.8, 0.6, 1.2, 154, 15),
+    'gemini-v1':           Rhythm( 1, 0.9,-0.715, 0.8, 0.6, 1.2, 154, 15),
     'grok-v1':             Rhythm(-1, 1.2, 1.3, 1.0, 0.8, 1.5, 132, 12),
     'jingyuniang-base':    Rhythm(-1, 1.2, 1.2, 1.0, 0.8, 1.7, 136, 16),
     'jingyuniang-v1':      Rhythm( 1, 1.4,-1.5, 1.2, 1.1, 2.1, 129, 13),
@@ -163,7 +163,7 @@ def make_idle(key, source, eyes, hands, mouth, visible):
         expression=max(0,1-abs(i-peak)/5)
         expression=expression*expression*(3-2*expression)
         dx+=mouth_weight*np.clip(mouth_x/5,-1,1)*1.5*expression
-        dy-=corners*1.9*expression
+        dy-=corners*(.65 if key=='gemini-v1' else 1.9)*expression
         if key!='gemini-v1':
             dy-=brow*1.35*expression
         dx*=1-smooth(276,286,gy)

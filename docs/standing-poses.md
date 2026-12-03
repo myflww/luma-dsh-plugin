@@ -1,5 +1,7 @@
 # 伙伴闲下来时怎么站
 
+吉米在 0.6.10 换成了圆脸、短四肢的造型。双手收在腰前，肩膀放松。透过浅色面罩，可以看见她眨眼和转动视线。[与同伴同框](images/0.6.10/gemini-office.png)
+
 0.6.9 使用定型的银白龙妈妈原皮与已确认的两套陆弥。陆弥披肩装站定时双眼水平，头角中线落在颈部中央，双手仍轻合在身前。其他角色和换装沿用正式 0.6.8 的站姿与表情。[龙妈妈原皮定型图](images/0.6.9/longmama-design.jpg) · [配套动作](images/0.6.9/dragon-actions.jpg) · [夜间卧室同机位对照](images/0.6.9/lumi-upright.jpg)
 
 
@@ -25,7 +27,7 @@
 | 龙妈妈 · [深绿披风](../developer/modules/luma-dsh-plugin/art/actor-poses-keys/standing/longmama-v1.png) | 绿披风在身前敞开，白袖口和手指从两侧垂下。两只白靴平稳着地，卷尾贴近披风外侧。 | 她拂过披风下摆，一脚顺势斜点。回看卷尾时重新收近靴子，肩和眼睛一起转向画面右侧。 |
 | 克劳德 · [雏菊礼裙](../developer/modules/luma-dsh-plugin/art/actor-poses-keys/standing/claude-base.png) | 她正面看人，橙色花饰与长卷发框着脸。两只手垂在橙黑蝴蝶结外侧，棕色搭扣鞋并排落地。 | 这位校勘人表示会意时闭眼点头，把双手收在腰前。心里默数时抬起一手逐指确认。两段都让脚步保持安稳。 |
 | 克劳德 · [水手领制服](../developer/modules/luma-dsh-plugin/art/actor-poses-keys/standing/claude-v1.png) | 双臂垂在蓝色百褶裙两侧，两只棕鞋稍稍分开。白色雏菊戴在发间，红领结落在胸前。 | 她低头理领结，双膝略收。听到需要回应的地方就举手，身体随之伸展，另一腿轻轻向后屈起。 |
-| 吉米 · [折光面罩](../developer/modules/luma-dsh-plugin/art/actor-poses-keys/standing/gemini-v1.png) | 两手松垂，浅色鞋在层层裙褶下踩稳。她透过面罩平视前方，眼睛、镜面反光和头顶光环都能分别看清。 | 这位多媒体资料研究员调面罩时先站稳再扶镜。描星轨时才把一脚轻点向侧边，抬起手指，仰头跟着指尖看。 |
+| 吉米 · [折光面罩](../developer/modules/luma-dsh-plugin/art/actor-poses-keys/standing/gemini-v1.png) | 两只手在腰前轻搭，身子微侧，两只圆头鞋靠近落地。 | 这位多媒体资料研究员调面罩时先站稳再扶镜。描星轨时才把一脚轻点向侧边，抬起手指，仰头跟着指尖看。 |
 | 绯洛 · [皇冠与黑金礼裙](../developer/modules/luma-dsh-plugin/art/actor-poses-keys/standing/grok-v1.png) | 双手垂在深色裙摆两侧，圆头鞋着地。她带着一点笑意，皇冠、翼形发饰和金色双卷发从正面看层次分明。 | 她扶正小皇冠时右侧脚踩实，另一侧脚跟抬起。这位展演企划摊手反问时会换脚承重，向外探出另一脚，歪头等回答。 |
 
 自然驻足满一轮呼吸后，才会开始第一段小动作。两段之间还有一轮完整的日常待机。抓起、行走、入座、睡觉、靠边探头或开启「减少动态」，都会中断正在做的动作。[14 套造型的 28 段小动作](images/idle-gestures-065.gif)

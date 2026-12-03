@@ -53,12 +53,73 @@ def place(image,mark):
     # Anchor the painted face and supporting foot independently of horns and head tilt.
     return gesture.place(image,mark['scale'],mark['contact'],[192,300],mark['collar'],mark['body'])
 
+def build_gemini():
+    """Register the current twelve drawings of the prism dress to the Windows pet."""
+    key = 'gemini-v1'
+    with Image.open(ART / (key + '.webp')) as sheet:
+        width, height = sheet.width // 4, sheet.height // 3
+        drawings = []
+        for i in range(12):
+            x, y = i % 4 * width, i // 4 * height
+            tile = sheet.crop((x, y, x + width, y + height)).convert('RGBA')
+            drawings.append(tile.crop(tile.getchannel('A').getbbox()))
+
+    # Keep the same head scale through standing, sitting and leaning. The
+    # curtsy bends both knees, so its halo must drop along with the shoulders.
+    heights = [256, 253, 203, 145, 256, 256, 256, 242, 256, 253]
+    # Source eye spacing varies with the framing of each painting. Register
+    # the whole head as one shape; absorb the height difference below the neck.
+    face_scales = [.81, .81, .88, 1., .82, .82, .82, .86, .83, .86]
+    collars = [.59, .59, .65, .81, .60, .60, .58, .66, .57, .59]
+    keys = []
+    for i, (drawing, height) in enumerate(zip(drawings[:10], heights, strict=True)):
+        scale = height / drawing.height * face_scales[i]
+        width = round(drawing.width * scale)
+        collar = round(drawing.height * collars[i])
+        head_height = round(collar * scale)
+        body = Image.new('RGBA', (width, height))
+        for top, bottom, dest_top, dest_bottom in [
+            (0, collar, 0, head_height), (collar, drawing.height, head_height, height)
+        ]:
+            part = drawing.crop((0, top, drawing.width, bottom))
+            body.paste(part.resize((width, dest_bottom - dest_top), Image.Resampling.LANCZOS), (0, dest_top))
+        # Register standing keys at the supporting shoe. Seated and leaning
+        # keys rest on a wider base with the torso centered above the support.
+        contact = width // 2
+        if i not in (2, 3):
+            ink = np.asarray(body.getchannel('A'))
+            _, xs = np.where(ink[-4:] > 110)
+            contact = round(float(np.median(xs)))
+        frame = Image.new('RGBA', (384, 336))
+        frame.paste(body, (192 - contact, 300 - height))
+        keys.append(frame)
+
+    frames = keys[:4]
+    for first, outward, inward in [(4, .54, .38), (6, .50, .54), (8, .48, .45)]:
+        base, peak = keys[first:first + 2]
+        a, b = gesture.premultiply(base), gesture.premultiply(peak)
+        frames.extend((base, gesture.straight(gesture.ease_towards(a,b,outward,[192,300])),
+                       peak, gesture.straight(gesture.ease_towards(b,a,inward,[192,300]))))
+
+    atlas = Image.new('RGBA', (384 * 4, 336 * 4))
+    for i, frame in enumerate(frames):
+        atlas.paste(frame, (i % 4 * 384, i // 4 * 336))
+    atlas.save(PET / 'performance' / (key + '.png'), compress_level=8)
+    for folder, i in [('greet', 0), ('drowsy', 1), ('lunch', 2), ('ledge', 3), ('', 10), ('bottom', 11)]:
+        portrait = drawings[i].copy()
+        limit = 360 if i >= 10 else 320
+        portrait.thumbnail((limit, limit), Image.Resampling.LANCZOS)
+        portrait.save(PET / folder / (key + '.png'), compress_level=8)
+
 def build():
     registrations=json.loads((ART/'registration.json').read_text('utf8'))
     output=PET/'performance'
     output.mkdir(exist_ok=True)
     for key,marks in registrations.items():
         if key in ("lu-mi-base","lu-mi-v1"):continue
+        if key=='gemini-v1':
+            build_gemini()
+            continue
         if key=='longmama-base':
             from historical_longmama import build as build_original_dragon
             build_original_dragon()

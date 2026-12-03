@@ -241,6 +241,19 @@ class ArticulatedDrawing:
 def neutral_stance(key):
     src=np.array(Image.open(SOURCE/'standing'/(key+'.png')).convert('RGBA'))
     mat=rectified(src,(W/2,44))
+    if STANDING_MARKS[key].get('sampling') == 'lanczos':
+        # Resize through the same pixel centers as the registered affine transform.
+        # The inverse board extends beyond the original art into transparent space.
+        scale, _, tx = mat[0]
+        ty = mat[1][2]
+        left = (-.5 - tx) / scale + .5
+        top = (-.5 - ty) / scale + .5
+        x, y = math.floor(left), math.floor(top)
+        right, bottom = left + W / scale, top + H / scale
+        padded = Image.fromarray(src).crop((x, y, math.ceil(right), math.ceil(bottom)))
+        cell = padded.resize((W, H), Image.Resampling.LANCZOS,
+                             box=(left-x, top-y, right-x, bottom-y))
+        return premult(np.asarray(cell)), STANDING_MARKS[key]['eyes']
     return transform(premult(src),mat), STANDING_MARKS[key]['eyes']
 
 

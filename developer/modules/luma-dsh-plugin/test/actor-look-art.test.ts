@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
+import standingLandmarks from '../art/actor-poses-keys/standing/landmarks.json'
 import { actorLookFrame, getActorLookAtlas } from '../../../overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/actorLookAtlas.ts'
 import { getActorPoseAtlas } from '../../../overlays/deepseek-harness/luma-full/files/packages/client/ui-brand-official/src/client/office2d/actorPoseAtlas.ts'
 
@@ -49,4 +50,24 @@ it('ships a ground-registered head and independently steerable iris sheet for ev
     expect(getActorLookAtlas(role, 'unavailable')).toBeUndefined()
   }
   expect(sources.size).toBe(28)
+})
+
+it('keeps Gemini’s registered face at companion scale through lifting and gaze', () => {
+  const pose = getActorPoseAtlas('gemini')!
+  const look = getActorLookAtlas('gemini')!
+  const eyeSpan = (eyes: readonly (readonly number[])[]) => Math.hypot(
+    eyes[1][0] - eyes[0][0], eyes[1][1] - eyes[0][1],
+  )
+  const companions = [
+    getActorPoseAtlas('longmama')!,
+    getActorPoseAtlas('shan', 'skin.shan.v1')!,
+  ]
+  const span = eyeSpan(pose.eyes) / pose.figureHeight
+  expect(span).toBeGreaterThanOrEqual(Math.min(...companions.map(peer => eyeSpan(peer.eyes) / peer.figureHeight)))
+  const marks = standingLandmarks['gemini-v1']
+  const eyes = pose.eyes.map(eye => eye.slice(0, 2))
+  expect(eyes).toEqual(marks.eyes)
+  expect(marks.actionEyes).toEqual(eyes)
+  expect(marks.pickupEyes).toEqual(eyes)
+  expect(look.eyeCenter).toEqual([0, 1].map(i => (eyes[0][i] + eyes[1][i]) / 2))
 })

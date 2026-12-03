@@ -711,7 +711,7 @@ internal partial class PetWindow : Form {
         if(performed!=null){looking=false;pose=-1;}
         var restArt=onLedge?costume.Sleep:asleep?costume.Sleepy:greeting?costume.Greeting:seated?costume.Lunch:null;
         if(performed==null&&pose<0&&!moving&&side==0&&restArt==null)pose=0;
-        bool pickup=((fileRole=="longmama" && String.IsNullOrEmpty(activeSkin)) || (fileRole=="lu-mi" && (String.IsNullOrEmpty(activeSkin) || activeSkin=="skin.lu-mi.v1"))) && poses.HasPickupVariants && (dragging||landing) && pose>=8 && pose<48;
+        bool pickup=((fileRole=="gemini" && (String.IsNullOrEmpty(activeSkin) || activeSkin=="skin.gemini.v1")) || (fileRole=="longmama" && String.IsNullOrEmpty(activeSkin)) || (fileRole=="lu-mi" && (String.IsNullOrEmpty(activeSkin) || activeSkin=="skin.lu-mi.v1"))) && poses.HasPickupVariants && (dragging||landing) && pose>=8 && pose<48;
         bool layered=pickup&&poses.HasPickupLayers&&pose>=16&&pose<40&&
             (dragging&&(quiet||now-liftStart>=PetPoseAtlas.LiftMs)||landing&&sinceDrop<50);
         if(layered){
@@ -852,7 +852,7 @@ internal partial class PetWindow : Form {
         if(!dragging && Math.Abs(dx)+Math.Abs(dy)<5)return;
         if(!dragging){
             liftStart=clock.ElapsedMilliseconds;
-            pickupVariant=((fileRole=="longmama" && String.IsNullOrEmpty(activeSkin)) || (fileRole=="lu-mi" && (String.IsNullOrEmpty(activeSkin) || activeSkin=="skin.lu-mi.v1"))) && costume.Poses.HasPickupVariants ? pickupBag.Next(rng) : 0;
+            pickupVariant=((fileRole=="gemini" && (String.IsNullOrEmpty(activeSkin) || activeSkin=="skin.gemini.v1")) || (fileRole=="longmama" && String.IsNullOrEmpty(activeSkin)) || (fileRole=="lu-mi" && (String.IsNullOrEmpty(activeSkin) || activeSkin=="skin.lu-mi.v1"))) && costume.Poses.HasPickupVariants ? pickupBag.Next(rng) : 0;
         }
         suspension.Sample(p,clock.ElapsedMilliseconds,spriteSide*.89);
         dragging=true;side=0;pinnedPeek=false;phase="field";moving=false;

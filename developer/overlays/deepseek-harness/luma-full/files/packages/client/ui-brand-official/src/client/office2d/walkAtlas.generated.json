@@ -600,8 +600,8 @@
     ]
   },
   "employee.gemini.skin.v1.walk.left": {
-    "src": "/luma-office/luma-plugin-art/gait-2e445d3ab2ad.be41e43bb46d.png",
-    "sha256": "be41e43bb46da0eb7468c4c9ed270aa5c052b7213ec6b0c5ff33f92a47206986",
+    "src": "/luma-office/luma-plugin-art/gait-2e445d3ab2ad.bbb7bedac5c3.png",
+    "sha256": "bbb7bedac5c3d207cdf61c2f4debd83dbd37bcad08b2c786cbf9f9116e324afe",
     "bounds": [
       17.6721,
       77.6393,
@@ -614,86 +614,150 @@
     ],
     "figureHeight": 244,
     "sole": 258,
-    "columns": 4,
-    "count": 4,
+    "columns": 6,
+    "count": 24,
     "frameDurationsMs": [
-      453.6,
-      386.4,
-      453.60000000000014,
-      386.39999999999986
-    ]
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0
+    ],
+    "sourceSha256": "2e445d3ab2ad514657ad606a12a9c0b98985d4ce3ca7e8222a8c04e8ad36dd58",
+    "keyDrawingSha256": "29b02cfc3d4d2f36c644859f0841d62668d108b2b0ba9746b4157cf24e87fceb"
   },
   "employee.gemini.skin.v1.walk.right": {
-    "src": "/luma-office/luma-plugin-art/gait-26042ba5b764.3fbeead54843.png",
-    "sha256": "3fbeead54843c07b81e224a49ca85f0d8b90c6c30d7d5f383be1d7d569308419",
+    "src": "/luma-office/luma-plugin-art/gait-26042ba5b764.ea6a3b95ced4.png",
+    "sha256": "ea6a3b95ced40a9e6a6e238ac6f30658e488dfea7f7f9298c42b4210bff7763d",
     "bounds": [
-      76.5492,
+      78.8525,
       84.7541,
-      492.9016,
+      488.2951,
       626.4918
     ],
     "cell": [
-      214,
+      212,
       272
     ],
     "figureHeight": 244,
     "sole": 258,
-    "columns": 4,
-    "count": 4,
+    "columns": 6,
+    "count": 24,
     "frameDurationsMs": [
-      453.6,
-      386.4,
-      453.60000000000014,
-      386.39999999999986
-    ]
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0
+    ],
+    "sourceSha256": "26042ba5b764f36358e09c0ddd488a12eb21e0990f022145e02507555bbb9c07",
+    "keyDrawingSha256": "29b02cfc3d4d2f36c644859f0841d62668d108b2b0ba9746b4157cf24e87fceb"
   },
   "employee.gemini.skin.v1.walk.up": {
-    "src": "/luma-office/luma-plugin-art/gait-3f337f7fcd89.a7950d02aa69.png",
-    "sha256": "a7950d02aa69f1ea4b0bb161887079138c5ea7cde1d8a376faf3ae7659489ad1",
+    "src": "/luma-office/luma-plugin-art/gait-3f337f7fcd89.55bd164c4f94.png",
+    "sha256": "55bd164c4f94c61279f846312781ef87ef41e25a52f8c9d10ebfe641c67b3450",
     "bounds": [
-      66.2623,
+      73.2951,
       73.1803,
-      459.4754,
+      445.4098,
       637.6393
     ],
     "cell": [
-      196,
+      190,
       272
     ],
     "figureHeight": 244,
     "sole": 258,
-    "columns": 4,
-    "count": 4,
+    "columns": 5,
+    "count": 12,
     "frameDurationsMs": [
-      226.8,
-      193.2,
-      226.80000000000007,
-      193.19999999999993
-    ]
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0
+    ],
+    "sourceSha256": "3f337f7fcd89c76a707bd7feefd1a39f89ec1b15e822a53e0097aed2ac841c8d",
+    "keyDrawingSha256": "29b02cfc3d4d2f36c644859f0841d62668d108b2b0ba9746b4157cf24e87fceb"
   },
   "employee.gemini.skin.v1.walk.down": {
-    "src": "/luma-office/luma-plugin-art/gait-dd349936ef98.8eb92aad81c8.png",
-    "sha256": "8eb92aad81c8d133c26840fed8d60528feff4595d8b60a6c62282790029d3aef",
+    "src": "/luma-office/luma-plugin-art/gait-dd349936ef98.382f835fb90c.png",
+    "sha256": "382f835fb90c146e7a628f95e4bd9772a04e4395299101a59309e968c7f99f6d",
     "bounds": [
-      54.2131,
+      61.7377,
       36.8852,
-      481.5738,
+      466.5246,
       682.2295
     ],
     "cell": [
-      192,
+      186,
       272
     ],
     "figureHeight": 244,
     "sole": 258,
-    "columns": 4,
-    "count": 4,
+    "columns": 5,
+    "count": 12,
     "frameDurationsMs": [
-      226.8,
-      193.2,
-      226.80000000000007,
-      193.19999999999993
-    ]
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0,
+      70.0
+    ],
+    "sourceSha256": "dd349936ef98144018d5bcb552726b4cc16bebbe0fbdcab59710bf244d2d9494",
+    "keyDrawingSha256": "29b02cfc3d4d2f36c644859f0841d62668d108b2b0ba9746b4157cf24e87fceb"
   },
   "employee.grok.skin.v1.walk.left": {
     "src": "/luma-office/luma-plugin-art/gait-410e61a0e2aa.89f74bb6dfd5.png",
